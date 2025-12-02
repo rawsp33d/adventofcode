@@ -1,32 +1,20 @@
 module main
 
+import math
 import os
-
-type Rotation = int
 
 const range = 99 + 1
 
-fn Rotation.from_string(s string) Rotation {
-	dir := s[0..1]
-	distance := s[1..].int()
-
-	return match dir {
-		'L' { -distance }
-		else { distance }
-	}
-}
-
-fn (r Rotation) adjust(distance Rotation) Rotation {
-	mut value := (r + distance) % range
-	if value < 0 {
-		value += range
-	}
-	return value
+fn parse(s string) (int, int) {
+	rotation := s[1..].int()
+	sign := if s[0..1] == 'L' { -1 } else { 1 }
+	return rotation, sign
 }
 
 fn main() {
-	mut dial := Rotation(50)
-	mut password := 0
+	mut dial := 50
+	mut pass_1 := 0
+	mut pass_2 := 0
 
 	args := arguments()
 	if args.len < 2 {
@@ -37,22 +25,29 @@ fn main() {
 	lines := os.read_lines(args[1]) or { panic(err) }
 
 	for line in lines {
-		// parse
 		if line == '' {
 			continue
 		}
-		rotation := Rotation.from_string(line)
 
-		// apply
-		dial = dial.adjust(rotation)
+		rotation, sign := parse(line)
+		div := math.divide_euclid(rotation, range)
+		offset := div.rem
+		pass_2 += div.quot
 
-		// check
-		if dial == 0 {
-			password += 1
+		if dial != 0 {
+			if (sign < 0 && offset >= dial) || (sign > 0 && offset >= (range - dial)) {
+				pass_2 += 1
+			}
 		}
-		println('rotation: ${rotation}, dial: ${dial}')
+
+		dial = math.modulo_euclid(dial + offset * sign, range)
+
+		if dial == 0 {
+			pass_1 += 1
+		}
 	}
 
 	println('dial: ${dial}')
-	println('pass: ${password}')
+	println('pass_1: ${pass_1}')
+	println('pass_2: ${pass_2}')
 }
