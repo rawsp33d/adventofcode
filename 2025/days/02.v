@@ -1,8 +1,7 @@
 import datatypes { Set }
 import os
 
-// Determine whether the id is valid.
-// I'm trying to avoid double negatives here but it's awkward.
+// Invalid if first half == second half
 fn is_valid(value i64) bool {
 	str := value.str()
 	if str.len % 2 != 0 {
@@ -13,6 +12,36 @@ fn is_valid(value i64) bool {
 	return str[..midpoint] != str[midpoint..]
 }
 
+// Invalid if it's a repeating pattern (at least once)
+fn is_more_valid(value i64) bool {
+	str := value.str()
+
+	// try all applicable pattern lengths
+	for pattern_len in 1 .. str.len {
+		if str.len % pattern_len != 0 {
+			continue
+		}
+
+		// check if the string is this pattern repeated
+		pattern := str[..pattern_len]
+		mut is_repeating := true
+
+		for i := pattern_len; i < str.len; i += pattern_len {
+			if str[i..i + pattern_len] != pattern {
+				is_repeating = false
+				break
+			}
+		}
+
+		if is_repeating {
+			return false
+		}
+	}
+
+	return true
+}
+
+// Parse input ranges into usable data.
 fn parse(input string) Set[i64] {
 	mut results := Set[i64]{}
 	ranges := input.split(',')
@@ -22,9 +51,9 @@ fn parse(input string) Set[i64] {
 		start := bounds[0].i64()
 		end := bounds[1].i64()
 
-		// populate results set
+		// populate results set with all numbers that could be invalid
 		for i := start; i <= end; i++ {
-			if !is_valid(i) {
+			if !is_more_valid(i) {
 				results.add(i)
 			}
 		}
@@ -33,12 +62,22 @@ fn parse(input string) Set[i64] {
 	return results
 }
 
-fn solve(results Set[i64]) i64 {
-	mut sum := i64(0)
+// Solve the puzzle.
+// I'm trying to avoid double negatives but it's awkward either way.
+fn solve(results Set[i64]) (i64, i64) {
+	mut sum_original := i64(0)
+	mut sum_repeating := i64(0)
+
 	for value in results.elements.keys() {
-		sum += value
+		if !is_valid(value) {
+			sum_original += value
+		}
+		if !is_more_valid(value) {
+			sum_repeating += value
+		}
 	}
-	return sum
+
+	return sum_original, sum_repeating
 }
 
 fn main() {
