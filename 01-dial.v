@@ -4,18 +4,28 @@ import os
 
 type Rotation = int
 
+const range = 99 + 1
+
 fn Rotation.from_string(s string) Rotation {
 	dir := s[0..1]
 	distance := s[1..].int()
 
-	if dir == 'L' {
-		return -distance
+	return match dir {
+		'L' { -distance }
+		else { distance }
 	}
-	return distance
+}
+
+fn (r Rotation) adjust(distance Rotation) Rotation {
+	mut value := (r + distance) % range
+	if value < 0 {
+		value += range
+	}
+	return value
 }
 
 fn main() {
-	mut dial := 50
+	mut dial := Rotation(50)
 	mut password := 0
 
 	args := arguments()
@@ -32,15 +42,15 @@ fn main() {
 			continue
 		}
 		rotation := Rotation.from_string(line)
-		println('rotation: ${rotation}')
 
 		// apply
-		dial += rotation
+		dial = dial.adjust(rotation)
 
 		// check
 		if dial == 0 {
 			password += 1
 		}
+		println('rotation: ${rotation}, dial: ${dial}')
 	}
 
 	println('dial: ${dial}')
