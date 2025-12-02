@@ -1,7 +1,6 @@
 module main
 
 import os
-import regex
 
 type Rotation = int
 
@@ -19,7 +18,13 @@ fn main() {
 	mut dial := 50
 	mut password := 0
 
-	lines := os.read_lines('data/01-rotations.txt') or { panic(err) }
+	args := arguments()
+	if args.len < 2 {
+		println('Usage: v run 01-dial.v <input_file>')
+		return
+	}
+
+	lines := os.read_lines(args[1]) or { panic(err) }
 
 	for line in lines {
 		// parse
