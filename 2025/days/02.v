@@ -1,8 +1,14 @@
 import datatypes { Set }
 import os
 
+// Determine whether the id is valid.
+// I'm trying to avoid double negatives here but it's awkward.
 fn is_valid(value int) bool {
 	str := value.str()
+	if str.len % 2 != 0 {
+		// throw out if odd length
+		return true
+	}
 	midpoint := str.len / 2
 	return str[..midpoint] != str[midpoint..]
 }
@@ -18,15 +24,9 @@ fn parse(input string) Set[int] {
 
 		// populate results set
 		for i := start; i <= end; i++ {
-			// throw out if odd length
-			if i.str().len % 2 != 0 {
-				continue
+			if !is_valid(i) {
+				results.add(i)
 			}
-			// throw out if valid
-			if is_valid(i) {
-				continue
-			}
-			results.add(i)
 		}
 	}
 
@@ -51,6 +51,5 @@ fn main() {
 	lines := os.read_lines(args[1]) or { panic(err) }
 	results := parse(lines[0])
 
-	println(results)
 	println(solve(results))
 }
