@@ -31,17 +31,6 @@ fn Vector3.from_str(s string) Vector3 {
 	return Vector3{parts[0].int(), parts[1].int(), parts[2].int()}
 }
 
-fn parse_points(lines []string) []Vector3 {
-	mut pts := []Vector3{}
-	for line in lines {
-		if line.trim_space().len == 0 {
-			continue
-		}
-		pts << Vector3.from_str(line)
-	}
-	return pts
-}
-
 // Finds which circuit contains point.
 // Returns index.
 fn find_circuit(circuits []Set[int], idx int) int {
@@ -70,16 +59,7 @@ fn solve(points []Vector3, runs int) !(int, i64) {
 		}
 	}
 
-	// sort by distance, ascending
-	edges.sort_with_compare(fn (a &Edge, b &Edge) int {
-		if a.dist < b.dist {
-			return -1
-		}
-		if a.dist > b.dist {
-			return 1
-		}
-		return 0
-	})
+	edges.sort(a.dist < b.dist)
 
 	mut circuits := []Set[int]{cap: n}
 	for i in 0 .. n {
@@ -111,23 +91,13 @@ fn solve(points []Vector3, runs int) !(int, i64) {
 		circuits << new_set
 	}
 
-	mut sizes := []int{}
-	for s in circuits {
-		sizes << s.size()
-	}
-
-	sizes.sort_with_compare(fn (a &int, b &int) int {
-		if *a > *b { return -1 }
-		if *a < *b { return 1 }
-		return 0
-	})
-
+	mut sizes := circuits.map(it.size())
+	sizes.sort(b < a)
 	println('circuits: ${sizes.len}')
 
 	mut product := 1
-	limit := if sizes.len < 3 { sizes.len } else { 3 }
-	for i in 0 .. limit {
-		product *= sizes[i]
+	for size in sizes[..3] {
+		product *= size
 	}
 
 	// part two: keep going until one circuit
@@ -144,7 +114,6 @@ fn solve(points []Vector3, runs int) !(int, i64) {
 		}
 
 		new_set := circuits[ia].union(circuits[ib])
-
 		if ia > ib {
 			circuits.delete(ia)
 			circuits.delete(ib)
@@ -174,7 +143,7 @@ fn main() {
 	runs := args[2].int()
 
 	lines := os.read_lines(file) or { panic(err) }
-	points := parse_points(lines)
+	points := lines.map(Vector3.from_str(it))
 	part1, part2 := solve(points, runs) or { panic(err) }
 
 	println(part1)
