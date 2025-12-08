@@ -1,34 +1,40 @@
 import os
-import datatypes { Queue }
+import datatypes { Set }
 
-fn solve(board []string) int {
+fn solve(board []string) !int {
 	mut result := 0
-	mut queue := Queue[int]{}
+	mut active := Set[int]{}
 
-	for r, row in board {
+	start := board[0].index('S') or { panic('No S found.') }
+	active.add(start)
+
+	for row in board[1..] {
+		mut next := Set[int]{}
+
 		for s, space in row {
 			str := space.ascii_str()
 
 			// no laser
-			if s != queue.peek() {
+			if !active.exists(s) {
 				continue
 			}
 
-		  // laser
+			// laser
 			match str {
-				'S' {
-					queue.push(s)
-				}
-				'.' {
-					queue.push(s)
+				'S', '.' {
+					// relay
+					next.add(s)
 				}
 				'^' {
-					queue.push(s - 1)
-					queue.push(s + 1)
+					// split
+					result++
+					next.add(s - 1)
+					next.add(s + 1)
 				}
 				else {}
 			}
 		}
+		active = next
 	}
 
 	return result
@@ -42,7 +48,7 @@ fn main() {
 	}
 
 	lines := os.read_lines(args[1]) or { panic(err) }
-	result := solve(lines)
+	result := solve(lines) or { panic(err) }
 
 	println(result)
 }
