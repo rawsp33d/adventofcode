@@ -1,43 +1,61 @@
 import os
-import datatypes { Set }
 
-fn solve(board []string) !int {
-	mut result := 0
-	mut active := Set[int]{}
+// NOTE: I originally used `Set`s for part one.
+// Switched to `Map`s for part two, using values of `1` for the part one section.
+
+fn solve(board []string) !(int, i64) {
+	mut splits := 0
+	mut active := map[int]i64{}
 
 	start := board[0].index('S') or { panic('No S found.') }
-	active.add(start)
+	active[start] = 1
 
 	for row in board[1..] {
-		mut next := Set[int]{}
+		if row.len == 0 {
+			continue
+		}
+
+		mut next := map[int]i64{}
 
 		for s, space in row {
 			str := space.ascii_str()
 
 			// no laser
-			if !active.exists(s) {
+			if s !in active {
 				continue
 			}
+
+			count := active[s]
 
 			// laser
 			match str {
 				'S', '.' {
 					// relay
-					next.add(s)
+					next[s] = (next[s] or { 0 }) + count
 				}
 				'^' {
 					// split
-					result++
-					next.add(s - 1)
-					next.add(s + 1)
+					splits++
+					if s - 1 >= 0 {
+						next[s - 1] = (next[s - 1] or { 0 }) + count
+					}
+					if s + 1 < row.len {
+						next[s + 1] = (next[s + 1] or { 0 }) + count
+					}
 				}
 				else {}
 			}
 		}
-		active = next
+		active = next.clone()
 	}
 
-	return result
+	// part two
+	mut timelines := i64(0)
+	for _, count in active {
+		timelines += count
+	}
+
+	return splits, timelines
 }
 
 fn main() {
@@ -48,7 +66,8 @@ fn main() {
 	}
 
 	lines := os.read_lines(args[1]) or { panic(err) }
-	result := solve(lines) or { panic(err) }
+	part1, part2 := solve(lines) or { panic(err) }
 
-	println(result)
+	println(part1)
+	println(part2)
 }
