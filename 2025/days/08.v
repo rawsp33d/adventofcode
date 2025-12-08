@@ -43,7 +43,6 @@ fn parse_points(lines []string) []Vector3 {
 }
 
 // Finds which circuit contains point.
-//
 // Returns index.
 fn find_circuit(circuits []Set[int], idx int) int {
 	for i, s in circuits {
@@ -54,7 +53,7 @@ fn find_circuit(circuits []Set[int], idx int) int {
 	panic('point not found in any circuit')
 }
 
-fn solve(points []Vector3, runs int) !(int, int) {
+fn solve(points []Vector3, runs int) !(int, i64) {
 	n := points.len
 	mut edges := []Edge{}
 
@@ -95,16 +94,12 @@ fn solve(points []Vector3, runs int) !(int, int) {
 		ia := find_circuit(circuits, e.a)
 		ib := find_circuit(circuits, e.b)
 
-		// already same circuit
 		if ia == ib {
 			continue
 		}
 
-		// merge sets
 		new_set := circuits[ia].union(circuits[ib])
 
-		// remove higher index first to keep indices valid!!! (!!!)
-		// NOTE: this tripped me up hard
 		if ia > ib {
 			circuits.delete(ia)
 			circuits.delete(ib)
@@ -112,6 +107,7 @@ fn solve(points []Vector3, runs int) !(int, int) {
 			circuits.delete(ib)
 			circuits.delete(ia)
 		}
+
 		circuits << new_set
 	}
 
@@ -120,14 +116,9 @@ fn solve(points []Vector3, runs int) !(int, int) {
 		sizes << s.size()
 	}
 
-	// sort descending
 	sizes.sort_with_compare(fn (a &int, b &int) int {
-		if *a > *b {
-			return -1
-		}
-		if *a < *b {
-			return 1
-		}
+		if *a > *b { return -1 }
+		if *a < *b { return 1 }
 		return 0
 	})
 
@@ -139,7 +130,37 @@ fn solve(points []Vector3, runs int) !(int, int) {
 		product *= sizes[i]
 	}
 
-	return product, -1
+	// part two: keep going until one circuit
+	mut final_product := i64(-1)
+
+	for k in runs .. edges.len {
+		e := edges[k]
+
+		ia := find_circuit(circuits, e.a)
+		ib := find_circuit(circuits, e.b)
+
+		if ia == ib {
+			continue
+		}
+
+		new_set := circuits[ia].union(circuits[ib])
+
+		if ia > ib {
+			circuits.delete(ia)
+			circuits.delete(ib)
+		} else {
+			circuits.delete(ib)
+			circuits.delete(ia)
+		}
+		circuits << new_set
+
+		if circuits.len == 1 {
+			final_product = points[e.a].x * points[e.b].x
+			break
+		}
+	}
+
+	return product, final_product
 }
 
 fn main() {
