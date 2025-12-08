@@ -1,6 +1,6 @@
 import os
 
-fn solve(board []string) !(int, i64) {
+fn solve(board []string) !(i64, i64) {
 	return -1, -1
 }
 
