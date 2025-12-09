@@ -2,19 +2,23 @@ import advent
 
 struct DayXX {}
 
-fn (d DayXX) parse(lines []string) {
+fn (mut d DayXX) parse(lines []string) {
 }
 
-fn (d DayXX) solve() (int, int) {
-	return -1, -1
+fn (mut d DayXX) solve() (?int, ?int) {
+	return none, none
 }
 
 fn main() {
-	day := DayXX{}
+	mut day := DayXX{}
 	lines := advent.load()
 	day.parse(lines)
 	part1, part2 := day.solve()
 
-	println('part1: ${part1}')
-	println('part2: ${part2}')
+	if part1 != none {
+		println('part1: ${part1}')
+	}
+	if part2 != none {
+		println('part2: ${part2}')
+	}
 }

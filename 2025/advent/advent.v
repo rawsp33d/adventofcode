@@ -3,7 +3,8 @@ module advent
 import os
 
 pub interface Day[O, T] {
-	solve() (O, T)
+mut:
+	solve() (?O, ?T)
 	parse([]string)
 }
 

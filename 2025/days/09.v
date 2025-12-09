@@ -16,7 +16,7 @@ fn (mut d Day09) parse(lines []string) {
 	}
 }
 
-fn (mut d Day09) solve() (i64, i64) {
+fn (mut d Day09) solve() (?i64, ?i64) {
 	// build sorted list of all rectangles
 	mut rectangles := []Rect2{}
 	for p, point in d.points#[..-1] {
@@ -65,6 +65,10 @@ fn main() {
 	day.parse(lines)
 	part1, part2 := day.solve()
 
-	println('part1: ${part1}')
-	println('part2: ${part2}')
+	if part1 != none {
+		println('part1: ${part1}')
+	}
+	if part2 != none {
+		println('part2: ${part2}')
+	}
 }
