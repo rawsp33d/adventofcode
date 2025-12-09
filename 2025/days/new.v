@@ -1,19 +1,20 @@
-import os
+import advent { Day }
 
-fn solve(board []string) !(i64, i64) {
+struct DayXX {}
+
+fn (d DayXX) parse(lines []string) {
+}
+
+fn (d DayXX) solve() (int, int) {
 	return -1, -1
 }
 
 fn main() {
-	args := arguments()
-	if args.len < 2 {
-		eprintln('Usage: v run ${@FILE} <file>')
-		return
-	}
+	day := DayXX{}
+	lines := advent.load()
+	day.parse(lines)
+	part1, part2 := day.solve()
 
-	lines := os.read_lines(args[1]) or { panic(err) }
-	part1, part2 := solve(lines) or { panic(err) }
-
-	println(part1)
-	println(part2)
+	println('part1: ${part1}')
+	println('part2: ${part2}')
 }

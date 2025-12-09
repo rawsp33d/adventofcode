@@ -4,17 +4,16 @@ import os
 
 pub interface Day[O, T] {
 	solve() (O, T)
-	parse()
+	parse([]string)
 }
 
-pub fn (d Day[O, T]) load() []string {
+pub fn load() []string {
 	args := os.args
 	if args.len < 2 {
 		eprintln('Usage: v run ${@FILE} <file>')
-		return []
+		exit(1)
 	}
 
 	file := args[1]
-
 	return os.read_lines(file) or { panic(err) }
 }
