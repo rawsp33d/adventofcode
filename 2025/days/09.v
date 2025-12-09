@@ -2,39 +2,75 @@ import advent
 import math
 import math.vec
 
-fn (v vec.Vec2[int]) string() string {
-	return '(${v.x}, ${v.y})'
-}
-
 struct Day09 {
 mut:
+	// grid size
+	size vec.Vec2[int]
+	// input points
 	points []vec.Vec2[int]
+}
+
+// Rectangle between two points.
+struct Rect {
+	a    vec.Vec2[int]
+	b    vec.Vec2[int]
+	area i64
 }
 
 fn (mut d Day09) parse(lines []string) {
 	for line in lines {
-		x, y := line.split_once(',') or { panic('Invalid point.') }
-		d.points << vec.Vec2[int]{x.int(), y.int()}
+		xs, ys := line.split_once(',') or { panic('Invalid point.') }
+		d.points << vec.Vec2[int]{xs.int(), ys.int()}
 	}
-}
-
-fn (d Day09) solve() (i64, int) {
-	mut max_area := i64(0)
-
-	for p, point in d.points#[..-1] {
-		for qoint in d.points[(p + 1)..] {
-			area := get_area(point, qoint)
-			max_area = math.max(max_area, area)
-			// println('${point.string()}\t\t${qoint.string()}\t\t${area}')
-		}
-	}
-	return max_area, -1
 }
 
 // Calculate the area of the rectangle defined by two points.
-fn get_area(x vec.Vec2[int], y vec.Vec2[int]) i64 {
-	// the +1 is to include the edges
-	return (math.abs(i64(x.x) - i64(y.x)) + 1) * (math.abs(i64(x.y) - i64(y.y)) + 1)
+fn get_area(a vec.Vec2[int], b vec.Vec2[int]) i64 {
+	// NOTE: the +1 is to include the edges
+	return (math.abs(i64(a.x) - i64(b.x)) + 1) * (math.abs(i64(a.y) - i64(b.y)) + 1)
+}
+
+fn (mut d Day09) solve() (i64, i64) {
+	// build sorted list of all rectangles
+	mut rectangles := []Rect{}
+	for i, p in d.points#[..-1] {
+		for q in d.points[(i + 1)..] {
+			rectangles << Rect{
+				a:    p
+				b:    q
+				area: get_area(p, q)
+			}
+		}
+	}
+	rectangles.sort(a.area > b.area)
+
+	// part two
+	// find first rectangle that doesn't intersect polygon edges
+	n := d.points.len
+	for rect in rectangles {
+		min_x := math.min(rect.a.x, rect.b.x)
+		max_x := math.max(rect.a.x, rect.b.x)
+		min_y := math.min(rect.a.y, rect.b.y)
+		max_y := math.max(rect.a.y, rect.b.y)
+
+		mut valid := true
+		for i in 0 .. n {
+			p := d.points[i]
+			q := d.points[(i + 1) % n]
+
+			if math.min(p.x, q.x) < max_x && math.min(p.y, q.y) < max_y
+				&& math.max(p.x, q.x) > min_x && math.max(p.y, q.y) > min_y {
+				valid = false
+				break
+			}
+		}
+
+		if valid {
+			return rectangles[0].area, rect.area
+		}
+	}
+
+	return rectangles[0].area, 0
 }
 
 fn main() {
