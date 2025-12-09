@@ -1,4 +1,4 @@
-import advent { Day }
+import advent
 
 struct DayXX {}
 
