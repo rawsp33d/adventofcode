@@ -1,5 +1,6 @@
 import advent
 import bitfield
+import datatypes { Queue }
 import regex
 
 struct Day10 {
@@ -8,10 +9,11 @@ mut:
 }
 
 struct Machine {
+	lights  bitfield.BitField
 	buttons [][]int
 	joltage []int
 mut:
-	lights bitfield.BitField
+	state bitfield.BitField
 }
 
 // Build from input string.
@@ -30,7 +32,59 @@ fn Machine.from_input(s string) !Machine {
 		lights:  bitfield.from_str(lights.replace_each(['.', '0', '#', '1']))
 		buttons: buttons.split(' ').map(input_to_ints(it))
 		joltage: input_to_ints(joltage)
+		state:   bitfield.new(lights.len)
 	}
+}
+
+// Check light configuration.
+fn (mut m Machine) check() bool {
+	return m.state == m.lights
+}
+
+// Press button at index.
+fn (mut m Machine) press_button(idx int) {
+	for light_idx in m.buttons[idx] {
+		m.state.toggle_bit(light_idx)
+	}
+}
+
+// Get fewest presses to solve (BFS).
+fn (mut m Machine) solve() !int {
+	m.state.clear_all()
+
+	// already solved
+	if m.check() {
+		return 0
+	}
+
+	mut queue := Queue[bitfield.BitField]{}
+	queue.push(m.state)
+
+	mut visited := map[string]int{}
+	visited[m.state.str()] = 0
+
+	for queue.len() > 0 {
+		current := queue.pop() or { panic(err) }
+
+		presses := visited[current.str()]
+
+		for btn_idx in 0 .. m.buttons.len {
+			m.state = current.clone()
+			m.press_button(btn_idx)
+
+			if m.check() {
+				return presses + 1
+			}
+
+			state_key := m.state.str()
+			if state_key !in visited {
+				visited[state_key] = presses + 1
+				queue.push(m.state.clone())
+			}
+		}
+	}
+
+	return error('No solution found')
 }
 
 // Build from input string.
@@ -39,19 +93,17 @@ fn input_to_ints(s string) []int {
 }
 
 fn (mut d Day10) parse(lines []string) {
-	sample := [
-		'[.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}',
-		'[...#.] (0,2,3,4) (2,3) (0,4) (0,1,2) (1,2,3,4) {7,5,12,7,2}',
-		'[.###.#] (0,1,2,3,4) (0,3,4) (0,1,2,4,5) (1,2) {10,11,11,5,10,5}',
-	]
 	for line in lines {
 		d.machines << Machine.from_input(line) or { panic(err) }
 	}
 }
 
 fn (mut d Day10) solve() (?int, ?int) {
-	println(d.machines)
-	return none, none
+	mut total := 0
+	for mut machine in d.machines {
+		total += machine.solve() or { panic(err) }
+	}
+	return total, none
 }
 
 fn main() {
