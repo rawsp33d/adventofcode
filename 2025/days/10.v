@@ -8,44 +8,34 @@ mut:
 }
 
 struct Machine {
-	buttons []List
-	joltage List
+	buttons [][]int
+	joltage []int
 mut:
 	lights bitfield.BitField
 }
 
 // Build from input string.
-fn Machine.from_string(s string) !Machine {
+fn Machine.from_input(s string) !Machine {
 	mut re := regex.regex_opt(r'\[(?P<lights>[\.#]+)\] (?P<buttons>.+) \{(?P<joltage>[0-9,]+)\}')!
 	// HACK: if I don't run some sort of match first, get_group_by_name fails...
 	if !re.matches_string(s) {
 		return error('invalid machine string: ${s}')
 	}
 
-	lights := re.get_group_by_name(s, 'lights').replace_each(['.', '0', '#', '1'])
+	lights := re.get_group_by_name(s, 'lights')
 	buttons := re.get_group_by_name(s, 'buttons')
 	joltage := re.get_group_by_name(s, 'joltage')
 
 	return Machine{
-		lights:  bitfield.from_str(lights)
-		buttons: buttons.split(' ').map(List.from_string(it))
-		joltage: List.from_string(joltage)
+		lights:  bitfield.from_str(lights.replace_each(['.', '0', '#', '1']))
+		buttons: buttons.split(' ').map(input_to_ints(it))
+		joltage: input_to_ints(joltage)
 	}
-}
-
-struct List {
-	values []int
 }
 
 // Build from input string.
-fn List.from_string(s string) List {
-	return List{
-		values: s.trim('()').split(',').map(it.int())
-	}
-}
-
-fn (l List) str() string {
-	return l.values.str()
+fn input_to_ints(s string) []int {
+	return s.trim('()').split(',').map(it.int())
 }
 
 fn (mut d Day10) parse(lines []string) {
@@ -55,7 +45,7 @@ fn (mut d Day10) parse(lines []string) {
 		'[.###.#] (0,1,2,3,4) (0,3,4) (0,1,2,4,5) (1,2) {10,11,11,5,10,5}',
 	]
 	for line in lines {
-		d.machines << Machine.from_string(line) or { panic(err) }
+		d.machines << Machine.from_input(line) or { panic(err) }
 	}
 }
 
