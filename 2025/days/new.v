@@ -1,16 +1,16 @@
 import advent
 
-struct DayXX {}
+struct Day {}
 
-fn (mut d DayXX) parse(lines []string) {
+fn (mut d Day) parse(lines []string) {
 }
 
-fn (mut d DayXX) solve() (?int, ?int) {
+fn (mut d Day) solve() (?int, ?int) {
 	return none, none
 }
 
 fn main() {
-	mut day := DayXX{}
+	mut day := Day{}
 	lines := advent.load()
 	day.parse(lines)
 	part1, part2 := day.solve()
