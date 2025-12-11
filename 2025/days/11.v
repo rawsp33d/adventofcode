@@ -7,11 +7,18 @@ mut:
 }
 
 // Get the number of outputs from id to target.
-fn (d Day) get_outputs(id string, target string) int {
+// Caches results in cache.
+fn (d Day) get_outputs(id string, target string, mut cache map[string]i64) i64 {
+	key := '${id},${target}'
+	if key in cache {
+		return cache[key]
+	}
 	if id == target {
 		return 1
 	}
-	return arrays.sum(d.devices[id].outputs.map(d.get_outputs(it, target))) or { 0 }
+	result := arrays.sum(d.devices[id].outputs.map(d.get_outputs(it, target, mut cache))) or { 0 }
+	cache[key] = result
+	return result
 }
 
 struct Device {
@@ -37,10 +44,16 @@ fn (mut d Day) parse(lines []string) {
 	}
 }
 
-fn (mut d Day) solve() (?int, ?int) {
+fn (mut d Day) solve() (?i64, ?i64) {
+	// memoize this shit
+	mut cache := map[string]i64{}
 	// get paths from me to out
-	paths := d.get_outputs('you', 'out')
-	return paths, none
+	paths := d.get_outputs('you', 'out', mut cache)
+	// get svr paths that visit both dac and fft
+	part2 :=
+		d.get_outputs('svr', 'dac', mut cache) * d.get_outputs('dac', 'fft', mut cache) * d.get_outputs('fft', 'out', mut cache) +
+		d.get_outputs('svr', 'fft', mut cache) * d.get_outputs('fft', 'dac', mut cache) * d.get_outputs('dac', 'out', mut cache)
+	return paths, part2
 }
 
 fn main() {
