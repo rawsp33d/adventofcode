@@ -1,7 +1,10 @@
 import advent
+// import arrays
 import bitfield
 import datatypes { Queue }
+import math
 import regex
+import vsl.vlas
 
 struct Day10 {
 mut:
@@ -87,6 +90,52 @@ fn (mut m Machine) solve() !int {
 	return error('No solution found')
 }
 
+fn (m &Machine) solve_joltage() !int {
+	num_buttons := m.buttons.len
+	num_constraints := m.joltage.len
+
+	// coefficient matrix A
+	mut a := []f64{len: num_constraints * num_buttons}
+	for j in 0 .. num_buttons {
+		for counter_idx in m.buttons[j] {
+			if counter_idx < num_constraints {
+				a[counter_idx + j * num_constraints] = 1.0
+			}
+		}
+	}
+
+	// A^T * b
+	// NOTE: vls needs []f64
+	b := m.joltage.map(f64(it))
+	mut atb := []f64{len: num_buttons}
+	vlas.dgemv(true, num_constraints, num_buttons, 1.0, a, num_constraints, b, 1, 0.0, mut
+		atb, 1)
+
+	// A^T * A
+	mut ata := []f64{len: num_buttons * num_buttons}
+	vlas.dgemm(true, false, num_buttons, num_buttons, num_constraints, 1.0, a, num_constraints,
+		a, num_constraints, 0.0, mut ata, num_buttons)
+
+	// solve the system
+	mut x := atb.clone()
+	mut ipiv := []int{len: num_buttons}
+	vlas.dgesv(num_buttons, 1, mut ata, num_buttons, ipiv, mut x, num_buttons)
+
+	// // float to int
+	// x_int := x.map(int(math.round(it)))
+	// return arrays.sum(x_int.map(math.max(0, it)))
+
+	// round and sum positive int values
+	mut total := 0
+	for val in x {
+		rounded := int(math.round(val))
+		if rounded > 0 {
+			total += rounded
+		}
+	}
+	return total
+}
+
 // Build from input string.
 fn input_to_ints(s string) []int {
 	return s.trim('()').split(',').map(it.int())
@@ -99,11 +148,13 @@ fn (mut d Day10) parse(lines []string) {
 }
 
 fn (mut d Day10) solve() (?int, ?int) {
-	mut total := 0
+	mut total_presses := 0
+	mut total_joltage := 0
 	for mut machine in d.machines {
-		total += machine.solve() or { panic(err) }
+		total_presses += machine.solve() or { panic(err) }
+		total_joltage += machine.solve_joltage() or { panic(err) }
 	}
-	return total, none
+	return total_presses, total_joltage
 }
 
 fn main() {
