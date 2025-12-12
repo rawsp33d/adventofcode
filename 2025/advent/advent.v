@@ -8,6 +8,7 @@ mut:
 	parse([]string)
 }
 
+// Load from file.
 pub fn load() []string {
 	args := os.args
 	if args.len < 2 {
@@ -17,4 +18,9 @@ pub fn load() []string {
 
 	file := args[1]
 	return os.read_lines(file) or { panic(err) }
+}
+
+// Load from stdin.
+pub fn load_stdin() []string {
+	return os.get_lines()
 }
