@@ -2,7 +2,10 @@ import advent
 import bitfield
 import x.json2
 
-struct Day {}
+struct Day {
+mut:
+	data Data
+}
 
 struct Data {
 	shapes  []string
@@ -19,14 +22,15 @@ fn (mut d Day) parse(lines []string) ! {
 		return error('Expected 1 line, got ${lines.len}')
 	}
 
-	mut data := json2.decode[Data](lines[0])!
-
-	data.gifts = data.shapes.map(bitfield.from_str(it.str()))
-
-	println(data)
+	d.data = json2.decode[Data](lines[0])!
+	d.data.gifts = d.data.shapes.map(bitfield.from_str(it.str()))
 }
 
 fn (mut d Day) solve() (?int, ?int) {
+	for region in d.data.regions {
+		println(region.dimensions)
+	}
+
 	return none, none
 }
 
