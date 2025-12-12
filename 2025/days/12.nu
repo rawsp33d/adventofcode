@@ -1,8 +1,6 @@
 def main [
-	# file to read
-	file: string
-	# output as json
-	--json (-j)
+	file: path # file to read
+	--json (-j) # output as json
 ] {
 	let input = open $file
 	| split row (char nl)(char nl)
