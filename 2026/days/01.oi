@@ -1,0 +1,59 @@
+use fs
+use os
+
+usage :: fn() ! {
+	error "Usage: oi run days/01.oi <file>"
+}
+
+## Keys of `m` in order of their values, naive quicksort.
+by_value[K, V] :: fn(m: [K]V, keys: ?[]K = none) []K {
+	keys :: keys or loop _, k in m do k
+	if keys.len() < 2 do return keys
+
+	(pivot rest) :: (keys[0], keys[1..])
+	[
+		..by_value(m, rest.filter { m[$] > m[pivot] }),
+		pivot,
+		..by_value(m, rest.filter { !(m[$] > m[pivot]) }),
+	]
+}
+
+main :: fn() {
+	args :: os.args()
+	if args.len() < 2 do return usage()
+
+	body :: fs.read(args.1)?
+	lines :: body.trim().split("\n")
+
+	freqs: [int]i8
+
+	loop line in lines {
+		n :: int.try_from(line)?
+		freqs[n] += 1
+	}
+
+	scores :: by_value(freqs)
+	top :: scores[..3]
+
+	# TODO: add reduce to core
+	top, bottom := scores[0], scores[scores.len() - 1]
+	loop s in scores[1..3] {
+		top *= s
+	}
+	loop s in scores[(scores.len() - 3)..(scores.len() - 1)] {
+		bottom *= s
+	}
+
+	print "[
+		{top},
+		{bottom},
+	]"
+}
+
+#{
+	takeaways for Oi:
+	- `core.fs` needs way to split or just iterate lines in a stream/file
+	- arrays, maps, etc., need sorting methods in core (in-place and copy)
+	- arrays need `reduce` in core, and other fp-ish methods
+	- arrays need negative index/range support
+}#
