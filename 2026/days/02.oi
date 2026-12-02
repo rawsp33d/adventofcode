@@ -45,10 +45,31 @@ main :: fn() {
 		}
 	}
 
+	counts: [Color.count]int
+	total: int
+	loop color in Program.{ body } {
+		counts[color.index()] += 1
+		total += 1
+	}
+
+	at: int
+	loop ..total {
+		loop back in ..Color.count {
+			next :: (at - back + Color.count) % Color.count
+			if counts[next] > 0 {
+				counts[next] -= 1
+				two += Color.count - back
+				at = next
+				break
+			}
+		}
+	}
+
 	print "[{one}, {two}]"
 }
 
 #{
+	- enums need size or something so i don't have to compute with comp
 	- string.split with "" should split by char
 	- needs to be easier to get strings from runes, char strings etc.
 }#
