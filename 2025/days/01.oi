@@ -1,0 +1,10 @@
+use os
+
+main :: fn() {
+	args :: os.args()
+	if args.len() < 2 {
+		print
+		print "Usage: oi run 01-dial.oi <input_file>"
+		return
+	}
+}
