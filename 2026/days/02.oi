@@ -1,0 +1,54 @@
+use fs
+use os
+
+Color :: enum { r o y g b v }
+
+Color :< {
+	from_pos :: fn(pos: int) ?Self {
+		size :: comp def(Color).items.len()
+		Color.from_index(pos % size)
+	}
+}
+
+Program :: struct { src: string, at: ?int }
+
+Program : Iterator[Color] < {
+	next :: fn(mut self) ?Color {
+		rune, at :: self.src.pairs(self.at)?
+		self.at = at
+		Color.from(rune.str()) or .r
+	}
+}
+
+usage :: fn() ! {
+	error "Usage: oi run days/01.oi <file>"
+}
+
+main :: fn() {
+	one, two: int
+	args :: os.args()
+	if args.len() < 2 do return usage()
+
+	body :: fs.read(args.1)? |> .trim()
+	program := Program.{ body }
+	distance: int
+
+	target := program.next()
+	loop pos in 1.. {
+		distance += 1
+
+		if Color.from_pos(pos) == target {
+			one += distance
+			distance = 0
+			target = program.next()
+			if target == none do break
+		}
+	}
+
+	print "[{one}, {two}]"
+}
+
+#{
+	- string.split with "" should split by char
+	- needs to be easier to get strings from runes, char strings etc.
+}#
