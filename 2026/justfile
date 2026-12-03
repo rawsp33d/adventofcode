@@ -1,0 +1,7 @@
+# run a day on its input, ex: just run 01
+run day ext="in" *args:
+	oi run days/{{day}}.oi data/{{day}}.{{ext}} {{args}}
+
+# build a day, for benchmarks
+build day:
+	oi build -o .tmp/d{{day}} days/{{day}}.oi
