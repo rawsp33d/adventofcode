@@ -8,9 +8,9 @@ Color :< {
 	}
 }
 
-main :: fn() ! {
+solve :: fn(input: string) !(int, int) {
 	one, two: int
-	colors :: loop c in aoc.input()?.split() {
+	colors :: loop c in input.split() {
 		Color.from(c) or .r
 	}
 	program := colors.iter()
@@ -46,5 +46,7 @@ main :: fn() ! {
 		}
 	}
 
-	print "[{one}, {two}]"
+	one, two
 }
+
+main :: fn() ! do aoc.run(solve)?

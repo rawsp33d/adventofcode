@@ -1,13 +1,15 @@
 use aoc
 
-main :: fn() ! {
+solve :: fn(input: string) !(int, int) {
 	freqs: [int]i8
-	loop line in aoc.input()?.lines() {
+	loop line in input.lines() {
 		freqs[int.try_from(line)?] += 1
 	}
 
 	scores := freqs.keys
 	scores.sort_by({ freqs[$] }, >)
 
-	print "[{scores[..3].product()}, {scores[-3..].product()}]"
+	scores[..3].product(), scores[-3..].product()
 }
+
+main :: fn() ! do aoc.run(solve)?

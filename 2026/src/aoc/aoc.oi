@@ -1,4 +1,5 @@
 use fs
+use json
 use os
 
 ## The trimmed puzzle input, read from the file named by the first arg.
@@ -6,4 +7,10 @@ pub input :: fn() !string {
 	args :: os.args()
 	if args.len() < 2 do return error("Usage: {args.0} <file>")
 	fs.read(args.1)? |> .trim()
+}
+
+## Runs `solve` on the input and prints both parts as a json array.
+pub run[A: json.ToJson, B: json.ToJson] :: fn(solve: fn(string) !(A, B)) ! {
+	one, two := solve(input()?)?
+	print((one two).to_json())
 }
