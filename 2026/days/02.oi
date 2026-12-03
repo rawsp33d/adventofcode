@@ -1,12 +1,10 @@
-use fs
-use os
+use aoc
 
 Color :: enum { r o y g b v }
 
 Color :< {
 	from_pos :: fn(pos: int) ?Self {
-		size :: comp def(Color).items.len()
-		Color.from_index(pos % size)
+		Color.from_index(pos % Color.count)
 	}
 }
 
@@ -20,16 +18,9 @@ Program : Iterator[Color] < {
 	}
 }
 
-usage :: fn() ! {
-	error "Usage: oi run days/01.oi <file>"
-}
-
-main :: fn() {
+main :: fn() ! {
 	one, two: int
-	args :: os.args()
-	if args.len() < 2 do return usage()
-
-	body :: fs.read(args.1)? |> .trim()
+	body :: aoc.input()?
 	program := Program.{ body }
 	distance: int
 
@@ -72,4 +63,5 @@ main :: fn() {
 	- enums need size or something so i don't have to compute with comp
 	- string.split with "" should split by char
 	- needs to be easier to get strings from runes, char strings etc.
+	- main should support ?'s like it does !'s
 }#

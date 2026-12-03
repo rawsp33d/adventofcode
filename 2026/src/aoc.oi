@@ -1,0 +1,9 @@
+use fs
+use os
+
+## The trimmed puzzle input, read from the file named by the first arg.
+pub input :: fn() !string {
+	args :: os.args()
+	if args.len() < 2 do return error("Usage: {args.0} <file>")
+	fs.read(args.1)? |> .trim()
+}

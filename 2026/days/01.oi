@@ -1,9 +1,4 @@
-use fs
-use os
-
-usage :: fn() ! {
-	error "Usage: oi run days/01.oi <file>"
-}
+use aoc
 
 ## Keys of `m` in order of their values, naive quicksort.
 by_value[K, V] :: fn(m: [K]V, keys: ?[]K = none) []K {
@@ -18,12 +13,8 @@ by_value[K, V] :: fn(m: [K]V, keys: ?[]K = none) []K {
 	]
 }
 
-main :: fn() {
-	args :: os.args()
-	if args.len() < 2 do return usage()
-
-	body :: fs.read(args.1)?
-	lines :: body.trim().split("\n")
+main :: fn() ! {
+	lines :: aoc.input()?.split("\n")
 
 	freqs: [int]i8
 
@@ -44,10 +35,7 @@ main :: fn() {
 		bottom *= s
 	}
 
-	print "[
-		{top},
-		{bottom},
-	]"
+	print "[{top}, {bottom}]"
 }
 
 #{
