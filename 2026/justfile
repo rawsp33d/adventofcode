@@ -1,7 +1,11 @@
 # run a day on its input, ex: just run 01
 run day ext="in" *args:
-	oi run days/{{day}}.oi data/{{day}}.{{ext}} {{args}}
+	oi run src/{{day}}.oi data/{{day}}.{{ext}} {{args}}
 
 # build a day, for benchmarks
 build day:
-	oi build -o .tmp/d{{day}} days/{{day}}.oi
+	oi build -o .tmp/d{{day}} src/{{day}}.oi
+
+# time a built day with nushell's timeit
+time day ext="in": (build day)
+	nu -c 'timeit { .tmp/d{{day}} data/{{day}}.{{ext}} }'
