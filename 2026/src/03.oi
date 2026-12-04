@@ -1,23 +1,28 @@
+use collections.Grid
+
 use aoc
 
 main :: fn() ! do aoc.run(solve)?
 
 solve :: fn(input: string) out: !(int, int) {
-	eprint input
+	grid :: Grid.parse(input)
 
-	loop row in input.lines() {
-		loop cell in row {
-			match cell {
-				'#' => {
-					1
-				},
-				'.' => {
-					0
-				},
-			} |> write
+	# Each square has exactly one edge (dx, dy) with dx > 0 and dy >= 0, so walk those from every tree.
+	loop cell, (x, y) in grid {
+		if cell != '#' do continue
+
+		loop dy in 0..(x + 1) {
+			loop dx in 1..(grid.width - x) {
+				if
+					grid[(x + dx, y + dy)] == '#' &&
+					grid[(x - dy, y + dx)] == '#' &&
+					grid[(x + dx - dy, y + dy + dx)] == '#'
+				{
+					out.1 += 1
+					if dy == 0 do out.0 += 1
+				}
+			}
 		}
-
-		print()
 	}
 
 	return
