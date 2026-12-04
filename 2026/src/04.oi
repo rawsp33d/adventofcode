@@ -1,0 +1,27 @@
+use aoc
+
+main :: fn() ! do aoc.run(solve)?
+
+solve :: fn(input: string) out: !(int, int) {
+	loop code in input.lines() {
+		out.0 += period(code)
+	}
+	return
+}
+
+period :: fn(code: string) int {
+	loop size in 1..code.len() {
+		if fits(code, size) do return size
+	}
+	code.len()
+}
+
+fits :: fn(code: string, size: int) bool {
+	loop i in size..code.len() {
+		if code[i] == '?' do continue
+		j := i - size
+		loop j >= size && code[j] == '?' do j -= size
+		if code[j] != '?' && code[j] != code[i] do return false
+	}
+	true
+}
