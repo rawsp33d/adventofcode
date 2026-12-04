@@ -3,9 +3,9 @@ run day ext="in" *args:
 	oi run src/{{day}}.oi data/{{day}}.{{ext}} {{args}}
 
 # build a day, for benchmarks
-build day:
+@build day:
 	oi build -o .tmp/d{{day}} src/{{day}}.oi
 
 # time a built day with nushell's timeit
-time day ext="in": (build day)
+@time day ext="in": (build day)
 	nu -c 'timeit { .tmp/d{{day}} data/{{day}}.{{ext}} | ignore }'
