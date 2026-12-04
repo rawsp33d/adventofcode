@@ -8,4 +8,4 @@ build day:
 
 # time a built day with nushell's timeit
 time day ext="in": (build day)
-	nu -c 'timeit { .tmp/d{{day}} data/{{day}}.{{ext}} }'
+	nu -c 'timeit { .tmp/d{{day}} data/{{day}}.{{ext}} | ignore }'
