@@ -1,0 +1,24 @@
+use aoc
+
+main :: fn() ! do aoc.run(solve)?
+
+solve :: fn(input: string) out: !(int, int) {
+	eprint input
+
+	loop row in input.lines() {
+		loop cell in row {
+			match cell {
+				'#' => {
+					1
+				},
+				'.' => {
+					0
+				},
+			} |> write
+		}
+
+		print()
+	}
+
+	return
+}
