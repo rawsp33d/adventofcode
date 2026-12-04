@@ -6,6 +6,7 @@ solve :: fn(input: string) out: !(int, int) {
 	loop code in input.lines() {
 		out.0 += period(code)
 	}
+	out.1 = period(input.replace("\n", ""))
 	return
 }
 
