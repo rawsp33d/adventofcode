@@ -1,0 +1,90 @@
+use aoc
+
+main :: fn() do aoc.run(solve)?
+
+Button :: enum {
+	ins(rune),
+	mul(rune),
+	div(rune),
+	replace(rune, rune),
+	oct,
+	bksp,
+}
+
+Button :< {
+	parse :: fn(label: string) !Self {
+		Button.from(label) or match label.runes() {
+			[n] => .ins.(n),
+			['*' n] => .mul.(n),
+			['/' n] => .div.(n),
+			[a '-' '>' b] => .replace.(a, b),
+			_ => return error("bad button [{label}]"),
+		}
+	}
+}
+
+Screen :: struct {
+	value: int,
+	max: int = int.max,
+}
+
+Screen :< {
+	press :: fn(mut self; btn: Button) {
+		next :: match btn {
+			.ins.(n) => self.value * 10 + (n - '0'),
+			.mul.(n) => self.value * (n - '0'),
+			.div.(n) => self.value / (n - '0'),
+			.replace.(a, b) => int.try_from("{self.value}".replace(a.str(), b.str())) or 0,
+			.oct => octal(self.value),
+			.bksp => self.value / 10,
+		}
+
+		# noop if value would exceed `max`
+		if next <= self.max do self.value = next
+	}
+}
+
+## Reverse octal conversion.
+octal :: fn(n: int) int {
+	if n < 8 do n else {
+		octal(n / 8) * 10 + n % 8
+	}
+}
+
+solve :: fn(input: string) out: !(int, int) {
+	buttons :: loop label in input.split(" ") {
+		Button.parse(label[1..-1])?
+	}
+	out.0 = reach(buttons, 3, Screen.{})
+	out.1 = reach(buttons, int.max, Screen.{ max = 9999 })
+	return
+}
+
+## Sum of distinct values reachable from `start` within `presses` presses.
+reach :: fn(buttons: []Button, presses: int, start: Screen) out: int {
+	# set of seen values
+	seen: [int]() = [start.value = ()]
+
+	last := [start]
+
+	loop ..presses {
+		next: []Screen
+
+		loop screen in last {
+			loop btn in buttons {
+				pressed := screen
+				pressed.press(btn)
+				if pressed.value in seen do continue
+
+				seen[pressed.value] = ()
+				next << pressed
+				out += pressed.value
+			}
+		}
+
+		if next.len() == 0 do break
+
+		last = next
+	}
+	out
+}

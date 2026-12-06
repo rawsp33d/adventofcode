@@ -7,7 +7,7 @@ main :: fn() ! do aoc.run(solve)?
 solve :: fn(input: string) out: !(int, int) {
 	grid :: Grid.parse(input)
 
-	# Each square has exactly one edge (dx, dy) with dx > 0 and dy >= 0, so walk those from every tree.
+	# every square has exactly one edge with dx > 0 and dy >= 0
 	loop cell, (x, y) in grid {
 		if cell != '#' do continue
 
