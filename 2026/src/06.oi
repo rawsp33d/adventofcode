@@ -1,0 +1,8 @@
+use aoc
+
+main :: fn() do aoc.run(solve)?
+
+solve :: fn(input: string) out: !(int, int) {
+	eprint input
+	return
+}
