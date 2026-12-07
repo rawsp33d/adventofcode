@@ -1,45 +1,96 @@
+use collections.Grid
+use math
+
 use aoc
 
 Light :: [int]()
 
+## Where lights 1, 2, 3 must end up.
+pins :: [(47 30) (29 59) (56 35)]
+
+Lights :: struct {
+	data: [int]Light
+}
+
+Lights :< {
+	connect :: fn(mut self; a, b: int) {
+		self.data[a][b] = ()
+		self.data[b][a] = ()
+	}
+
+	## Hops from `from` to every light.
+	hops :: fn(self; from: int) out: [int]int {
+		out[from] = 0
+		queue := [from]
+
+		loop at in 0.. {
+			if at == queue.len() do break
+
+			loop nid in self.data[queue[at]].keys {
+				if nid !in out {
+					out[nid] = out[queue[at]] + 1
+					queue << nid
+				}
+			}
+		}
+		out
+	}
+
+	## Lay out the grid by hops from two adjacent corners.
+	setup :: fn(self) Grid[int] {
+		corners :: self.data.keys.filter { self.data[$].len() == 2 }
+		near :: self.hops(corners.0)
+		side :: (near.max() or 0) / 2
+		far :: self.hops(corners.find { near[$] == side } or corners.0)
+
+		grid := Grid.new(side + 1, side + 1, 0)
+		loop id in self.data.keys {
+			grid[((near[id] - far[id] + side) / 2, (near[id] + far[id] - side) / 2)] = id
+		}
+		grid
+	}
+}
+
 main :: fn() do aoc.run(solve)?
 
-solve :: fn(input: string) out: !(int, int) {
-	lights: [int]Light
+solve :: fn(input: string) out: !(int, string) {
+	lights := Lights.{}
 
 	loop line in input.lines() {
 		[id neighbors] :: line.split("-")
 		id :: int.try_from(id)?
 
 		loop n in neighbors.split(",") {
-			nid :: int.try_from(n)?
-			lights[id][nid] = ()
-			lights[nid][id] = ()
+			lights.connect(id, int.try_from(n)?)
 		}
 	}
 
-	# work in from border
-	last := lights.keys.filter { lights[$].len() < 4 }
-	seen := Light.from(last)
+	grid :: lights.setup()
+	out.0 = grid[(grid.width / 2, grid.width / 2)] or 0
 
-	loop {
-		next: []int
+	at: [int](int, int)
+	loop id, pos in grid do at[id] = pos
 
-		loop id in last {
-			loop nid in lights[id].keys {
-				if nid in seen do continue
+	# steps from light 1, then try each flip and rotation
+	steps := [2 3 2026].map {
+		(at[$].0 - at[1].0, at[$].1 - at[1].1)
+	}
+	scale ::
+		(math.abs(pins.1.0 - pins.0.0) + math.abs(pins.1.1 - pins.0.1))
+		/
+		(math.abs(steps.0.0) + math.abs(steps.0.1))
 
-				seen[nid] = ()
-				next << nid
+	loop ..2 {
+		loop ..4 {
+			placed :: steps.map { (pins.0.0 + scale * $.0, pins.0.1 + scale * $.1) }
+			if placed.0 == pins.1 && placed.1 == pins.2 {
+				out.1 = "{placed.2.0},{placed.2.1}"
 			}
+			steps = steps.map { (-$.1, $.0) }
 		}
-
-		if next.len() == 0 do break
-
-		last = next
+		steps = steps.map { (-$.0, $.1) }
 	}
 
-	out.0 = last.0
 	return
 }
 
