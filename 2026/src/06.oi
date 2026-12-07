@@ -1,8 +1,50 @@
 use aoc
 
+Light :: [int]()
+
 main :: fn() do aoc.run(solve)?
 
 solve :: fn(input: string) out: !(int, int) {
-	eprint input
+	lights: [int]Light
+
+	loop line in input.lines() {
+		[id neighbors] :: line.split("-")
+		id :: int.try_from(id)?
+
+		loop n in neighbors.split(",") {
+			nid :: int.try_from(n)?
+			lights[id][nid] = ()
+			lights[nid][id] = ()
+		}
+	}
+
+	# work in from border
+	last := lights.keys.filter { lights[$].len() < 4 }
+	seen := Light.from(last)
+
+	loop {
+		next: []int
+
+		loop id in last {
+			loop nid in lights[id].keys {
+				if nid in seen do continue
+
+				seen[nid] = ()
+				next << nid
+			}
+		}
+
+		if next.len() == 0 do break
+
+		last = next
+	}
+
+	out.0 = last.0
 	return
 }
+
+#{
+	- better Set ergonomics
+	- fills on Maps and Sets
+	- Shl requires self, doesn't work with mut self
+#}#
