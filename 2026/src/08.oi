@@ -1,7 +1,32 @@
 use aoc
 
-solve :: fn(input: string) out: !(int, int) {
-	eprint input
+Config :: struct {
+	seed: string
+	start: int
+	length: int
+}
+
+solve :: fn(input: string) out: !(string, int) {
+	cfg: Config
+
+	# config
+	loop "{key}: {value}" in input.lines() do match key {
+		"Seed" => { cfg.seed = value },
+		"Password start" => { cfg.start = int.try_from(value)? },
+		"Password length" => { cfg.length = int.try_from(value)? },
+	}
+
+	s := cfg.seed
+
+	# expand
+	n := 1
+	loop s.len() < cfg.start + cfg.length + 1 {
+		s += s[(n - 1)..(2 * n - 1)].reverse()
+		n += 1
+	}
+
+	out.0 = s[(cfg.start - 1)..(cfg.start + cfg.length - 1)]
+
 	return
 }
 
