@@ -9,3 +9,10 @@ run day ext="in" *args:
 # time a built day with nushell's timeit
 @time day ext="in": (build day)
 	nu -c 'timeit { .tmp/d{{day}} data/{{day}}.{{ext}} | ignore }'
+
+# create the next day
+@next:
+	#!/usr/bin/env nu
+	ls src/ | get name | parse -r `(\d+).oi` | get capture0 | last
+		| inc | fill -w 2 -c '0' -a right
+		| cp src/_.oi $"src/($in).oi"
