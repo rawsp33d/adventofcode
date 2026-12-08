@@ -1,46 +1,88 @@
-use math.Vec2
+use math
 
 use aoc
 
-main :: fn() do aoc.run(solve)?
+## A fact as a weighted sum of names.
+Fact :: struct {
+	names: [string]int,
+	at: math.Vec2[int],
+}
 
-solve :: fn(input: string) out: !(string, int) {
-	map: [string]Vec2[int]
-	facts := input.lines().collect()
+Fact :< {
+	## Rewrites `name` out of this using `by`, which also has it.
+	plug :: fn(self; name: string, by: Fact) Fact {
+		if name !in self.names do return self
 
-	# keep re-reading unresolved facts until all resolved
-	loop {
-		pending: []string
+		a :: by.names[name]
+		b :: self.names[name]
+		names := self.names
 
-		loop line in facts {
-			resolved :: match line {
-				"{a} is at {x: int},{y: int}" => {
-					map[a] = .{ x, y }
-					true
-				},
-				"{a} is {x: int},{y: int} from {b}" => b in map && {
-					map[a] = .{ map[b].x + x, map[b].y + y }
-					true
-				},
-				"{a} is between {b} and {c}" => b in map && c in map && {
-					map[a] = .{
-						(map[b].x + map[c].x) / 2,
-						(map[b].y + map[c].y) / 2,
-					}
-					true
-				},
-				_ => false,
-			}
+		loop k, n in names do names[n] = a * k
+		loop k, n in by.names do names[n] = names[n] - b * k
 
-			if !resolved do pending << line
+		at :: self.at * a - by.at * b
+
+		# drop cancelled names, and divide out common factors to keep numbers small
+		g := gcd(at.x, at.y)
+		loop k in names.values do g = gcd(g, k)
+		if g == 0 do return Fact.{}
+
+		out := Fact.{ [], at / g }
+
+		loop k, n in names {
+			if k != 0 do out.names[n] = k / g
 		}
 
-		if pending.len() == facts.len() do break
-
-		facts = pending
+		out
 	}
 
-	out.0 = map["SHOVEL"] |> "{$.x},{$.y}"
+	## Where the only name left is.
+	location :: fn(self) string {
+		if self.names.len() != 1 do return "?"
+		k :: self.names[self.names.key(0)]
+		self.at / k |> "{$.x},{$.y}"
+	}
+}
+
+gcd :: fn(a, b: int) int {
+	if b == 0 { math.abs(a) } else { gcd(b, a % b) }
+}
+
+solve :: fn(input: string) out: !(string, string) {
+	known: [string]Fact
+
+	loop line in input.lines() {
+		fact := match line {
+			"{a} is at {x: int},{y: int}" => {
+				Fact.{ [a = 1], .{ x, y } }
+			},
+			"{a} is {x: int},{y: int} from {b}" => {
+				Fact.{ [a = 1, b = -1], .{ x, y } }
+			},
+			"{a} is between {b} and {c}" => {
+				Fact.{ [a = 2, b = -1, c = -1], .{} }
+			},
+			_ => continue,
+		}
+
+		loop by, name in known do fact = fact.plug(name, by)
+		if fact.names.len() == 0 do continue
+
+		name :: fact.names.key(0)
+		loop n in known.keys do known[n] = known[n].plug(name, fact)
+		known[name] = fact
+	}
+
+	out.0 = known["SHOVEL"].location()
+	out.1 = known["X"].location()
 
 	return
 }
+
+main :: fn() do aoc.run(solve)?
+
+#{
+	- linear equations...
+	- diffeq
+	- first class facts lib in core? maybe?
+}#
