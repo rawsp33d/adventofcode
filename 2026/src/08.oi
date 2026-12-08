@@ -1,3 +1,5 @@
+use math
+
 use aoc
 
 Config :: struct {
@@ -6,7 +8,26 @@ Config :: struct {
 	length: int
 }
 
-solve :: fn(input: string) out: !(string, int) {
+## Char at 0-based index, found by mapping back into earlier blocks.
+at :: fn(seed: string, index: int) string {
+	pos := index
+	loop pos >= seed.len() {
+		grown := pos - seed.len()
+		# block n has length n and mirrors pos n-1 through 2n-2
+		block := (math.isqrt(8 * grown + 1) + 1) / 2
+		offset := grown - block * (block - 1) / 2
+		pos = 2 * block - 2 - offset
+	}
+	seed.at(pos)
+}
+
+## Find the password _without_ materializing the expanded string.
+expand :: fn(cfg: Config) string {
+	loop i in 0..cfg.length { at(cfg.seed, cfg.start - 1 + i) }
+	|> .join()
+}
+
+solve :: fn(input: string) out: !(string, string) {
 	cfg: Config
 
 	# config
@@ -16,16 +37,9 @@ solve :: fn(input: string) out: !(string, int) {
 		"Password length" => { cfg.length = int.try_from(value)? },
 	}
 
-	s := cfg.seed
-
-	# expand
-	n := 1
-	loop s.len() < cfg.start + cfg.length + 1 {
-		s += s[(n - 1)..(2 * n - 1)].reverse()
-		n += 1
-	}
-
-	out.0 = s[(cfg.start - 1)..(cfg.start + cfg.length - 1)]
+	out.0 = expand(cfg)
+	cfg.start += 100000000000000
+	out.1 = expand(cfg)
 
 	return
 }
