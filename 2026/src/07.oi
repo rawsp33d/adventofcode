@@ -1,22 +1,46 @@
+use math.Vec2
+
 use aoc
 
 main :: fn() do aoc.run(solve)?
 
-solve :: fn(input: string) out: !(int, int) {
-	loop line in input.lines() {
-		match line {
-			"{a} is at {x: int},{y: int}" => {
-				eprint("{a} @ ({x}, {y})")
-			},
-			"{a} is {x: int},{y: int} from {b}" => {
-				eprint("{a} @ ({x}, {y}) from {b}")
-			},
-			"{a} is between {b} and {c}" => {
-				eprint("{a} between {b} & {c}")
-			},
-			_ => eprint("unmapped:", line)
+solve :: fn(input: string) out: !(string, int) {
+	map: [string]Vec2[int]
+	facts := input.lines().collect()
+
+	# keep re-reading unresolved facts until all resolved
+	loop {
+		pending: []string
+
+		loop line in facts {
+			resolved :: match line {
+				"{a} is at {x: int},{y: int}" => {
+					map[a] = .{ x, y }
+					true
+				},
+				"{a} is {x: int},{y: int} from {b}" => b in map && {
+					map[a] = .{ map[b].x + x, map[b].y + y }
+					true
+				},
+				"{a} is between {b} and {c}" => b in map && c in map && {
+					map[a] = .{
+						(map[b].x + map[c].x) / 2,
+						(map[b].y + map[c].y) / 2,
+					}
+					true
+				},
+				_ => false,
+			}
+
+			if !resolved do pending << line
 		}
+
+		if pending.len() == facts.len() do break
+
+		facts = pending
 	}
+
+	out.0 = map["SHOVEL"] |> "{$.x},{$.y}"
 
 	return
 }
