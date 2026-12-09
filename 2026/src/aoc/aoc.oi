@@ -6,8 +6,11 @@ use os
 pub input :: fn() !string {
 	args :: os.args()
 	if args.len() < 2 do return error("Usage: {args.0} <file>")
-	fs.read(args.1)? |> .trim()
+	read(args.1)
 }
+
+## The trimmed contents of `path`.
+pub read :: fn(path: string) !string do fs.read(path)? |> .trim()
 
 ## Runs `solve` on the input and prints both parts as a json array.
 pub run[A: json.ToJson, B: json.ToJson] :: fn(solve: fn(string) !(A, B)) ! {

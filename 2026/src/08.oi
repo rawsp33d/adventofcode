@@ -46,6 +46,10 @@ solve :: fn(input: string) out: !(string, string) {
 
 main :: fn() do aoc.run(solve)?
 
+test! "example" {
+	assert! solve(comp aoc.read("data/08.ex")?)? == ("dceacbed", "edebcaac")
+}
+
 #{
 	- string <-> rune conversion needs to be much more ergonomic
 	- needs to be a nicer way to get a string char from a string
