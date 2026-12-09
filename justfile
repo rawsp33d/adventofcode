@@ -41,4 +41,4 @@ next:
 	#!/usr/bin/env nu
 	let day = ls src/ | get name | parse -r `(\d+).oi` | get capture0 | last
 		| inc | fill -w 2 -c '0' -a right
-	open src/_.oi | str replace -a XX $day | save $"src/($day).oi"
+	open src/_.oi | save $"src/($day).oi"

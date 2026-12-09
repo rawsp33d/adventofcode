@@ -1,12 +1,12 @@
 use aoc
 
+@aoc.main!
 solve :: fn(input: string) out: !(int, int) {
 	eprint input
 	return
 }
 
-main :: fn() do aoc.run(solve)?
-
 test! "example" {
-	assert! solve(comp aoc.read("data/XX.ex")?) == (0, 0)
+	assert! solve("""
+		""") == (0, 0)
 }

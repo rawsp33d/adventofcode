@@ -17,3 +17,9 @@ pub run[A: json.ToJson, B: json.ToJson] :: fn(solve: fn(string) !(A, B)) ! {
 	one, two := solve(input()?)?
 	print((one two).to_json())
 }
+
+## Marks a fn as the day's entry, defining a `main` that runs it.
+pub main! :: fn(solve: Ast) Ast {
+	`%solve
+	main :: fn() ! do aoc.run(%{solve.name})?`
+}
