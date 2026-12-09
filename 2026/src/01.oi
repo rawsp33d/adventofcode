@@ -2,9 +2,7 @@ use aoc
 
 solve :: fn(input: string) !(int, int) {
 	freqs: [int]i8
-	loop line in input.lines() {
-		freqs[int.try_from(line)?] += 1
-	}
+	loop "{score: int}" in input.lines() do freqs[score] += 1
 
 	scores := freqs.keys
 	scores.sort_by({ freqs[$] }, >)

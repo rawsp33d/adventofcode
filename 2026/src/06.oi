@@ -14,8 +14,8 @@ Lights :: struct {
 
 Lights :< {
 	connect :: fn(mut self; a, b: int) {
-		self.data[a][b] = ()
-		self.data[b][a] = ()
+		self.data[a] << b
+		self.data[b] << a
 	}
 
 	## Hops from `from` to every light.
@@ -57,8 +57,7 @@ solve :: fn(input: string) out: !(int, string) {
 	lights := Lights.{}
 
 	loop line in input.lines() {
-		[id neighbors] :: line.split("-")
-		id :: int.try_from(id)?
+		"{id: int}-{neighbors}" :: line or continue
 
 		loop n in neighbors.split(",") {
 			lights.connect(id, int.try_from(n)?)
@@ -72,9 +71,7 @@ solve :: fn(input: string) out: !(int, string) {
 	loop id, pos in grid do at[id] = pos
 
 	# steps from light 1, then try each flip and rotation
-	steps := [2 3 2026].map {
-		(at[$].0 - at[1].0, at[$].1 - at[1].1)
-	}
+	steps := [2 3 2026].map { at[$] - at[1] }
 	scale ::
 		(math.abs(pins.1.0 - pins.0.0) + math.abs(pins.1.1 - pins.0.1))
 		/
@@ -82,7 +79,7 @@ solve :: fn(input: string) out: !(int, string) {
 
 	loop ..2 {
 		loop ..4 {
-			placed :: steps.map { (pins.0.0 + scale * $.0, pins.0.1 + scale * $.1) }
+			placed :: steps.map { pins.0 + (scale, scale) * $ }
 			if placed.0 == pins.1 && placed.1 == pins.2 {
 				out.1 = "{placed.2.0},{placed.2.1}"
 			}

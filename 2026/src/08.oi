@@ -9,7 +9,7 @@ Config :: struct {
 }
 
 ## Char at 0-based index, found by mapping back into earlier blocks.
-at :: fn(seed: string, index: int) string {
+at :: fn(seed: string, index: int) rune {
 	pos := index
 	loop pos >= seed.len() {
 		grown := pos - seed.len()
@@ -45,3 +45,8 @@ solve :: fn(input: string) out: !(string, string) {
 }
 
 main :: fn() do aoc.run(solve)?
+
+#{
+	- string <-> rune conversion needs to be much more ergonomic
+	- needs to be a nicer way to get a string char from a string
+}#

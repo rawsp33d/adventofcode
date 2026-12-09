@@ -23,8 +23,8 @@ Fact :< {
 		at :: self.at * a - by.at * b
 
 		# drop cancelled names, and divide out common factors to keep numbers small
-		g := gcd(at.x, at.y)
-		loop k in names.values do g = gcd(g, k)
+		g := math.gcd(at.x, at.y)
+		loop k in names.values do g = math.gcd(g, k)
 		if g == 0 do return Fact.{}
 
 		out := Fact.{ [], at / g }
@@ -42,10 +42,6 @@ Fact :< {
 		k :: self.names[self.names.key(0)]
 		self.at / k |> "{$.x},{$.y}"
 	}
-}
-
-gcd :: fn(a, b: int) int {
-	if b == 0 { math.abs(a) } else { gcd(b, a % b) }
 }
 
 solve :: fn(input: string) out: !(string, string) {

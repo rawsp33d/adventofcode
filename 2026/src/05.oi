@@ -76,7 +76,7 @@ reach :: fn(buttons: []Button, presses: int, start: Screen) out: int {
 				pressed.press(btn)
 				if pressed.value in seen do continue
 
-				seen[pressed.value] = ()
+				seen << pressed.value
 				next << pressed
 				out += pressed.value
 			}
