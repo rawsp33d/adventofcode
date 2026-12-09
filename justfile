@@ -1,5 +1,5 @@
-# override with `just year=2025 run 01`
-year := datetime("%Y")
+# defaults to the latest year, override with `just year=2025 run 01`
+year := `ls -d 2??? | tail -1`
 
 # run a day on its input, ex: just run 01
 [working-directory(year)]
