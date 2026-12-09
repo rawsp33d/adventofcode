@@ -27,16 +27,17 @@ expand :: fn(cfg: Config) string {
 	|> .join()
 }
 
+@aoc.main!
 solve :: fn(input: string) out: !(string, string) {
-	cfg: Config
-
 	# config
+	cfg: Config
 	loop "{key}: {value}" in input.lines() do match key {
 		"Seed" => { cfg.seed = value },
 		"Password start" => { cfg.start = int.try_from(value)? },
 		"Password length" => { cfg.length = int.try_from(value)? },
 	}
 
+	# expand
 	out.0 = expand(cfg)
 	cfg.start += 100000000000000
 	out.1 = expand(cfg)
@@ -47,7 +48,11 @@ solve :: fn(input: string) out: !(string, string) {
 main :: fn() do aoc.run(solve)?
 
 test! "example" {
-	assert! solve(comp aoc.read("data/08.ex")?) == ("dceacbed", "edebcaac")
+	assert! solve("""
+		Seed: abcde
+		Password start: 60
+		Password length: 8
+		""") == ("dceacbed", "edebcaac")
 }
 
 #{

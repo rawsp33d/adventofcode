@@ -1,12 +1,107 @@
+use collections.Grid
+
 use aoc
+
+Dir :: enum { n e s w }
+
+Dir :< {
+	flip :: fn(self) Dir {
+		Dir.from_index((self.index() + 2) % 4) or self
+	}
+
+	step :: fn(self) (int, int) {
+		Grid.dirs4[self.index()]
+	}
+}
+
+## The sides a tile may still link to. A trace is settled once two remain.
+Links :: [Dir]()
+
+## Each trace's glyph, links, and base cost.
+shapes : [](rune, Links, int) = [
+	('|', .[.n .s], 2)
+	('-', .[.e .w], 3)
+	('F', .[.s .e], 5)
+	('7', .[.s .w], 7)
+	('L', .[.n .e], 11)
+	('J', .[.n .w], 13)
+]
+
+parse :: fn(tile: rune) Links {
+	if tile == '.' do return .[.n .e .s .w]
+	shape :: shapes.find { $.0 == tile } or return .[]
+	shape.1
+}
 
 @aoc.main!
 solve :: fn(input: string) out: !(int, int) {
-	eprint input
+	tiles :: Grid.parse(input)
+	board := Grid.{
+		tiles.cells.map(parse),
+		tiles.width,
+		tiles.height,
+	}
+
+	# prune until stable
+	changed := true
+	loop changed {
+		changed = false
+
+		loop links, at in board {
+			if links.len() <= 2 do continue
+
+			# sides whose neighbor could link back, and those whose neighbor must
+			open, sure: Links
+			loop dir in links {
+				back :: board[at + dir.step()] or .[]
+				if dir.flip() !in back do continue
+
+				open[dir] = ()
+				if back.len() == 2 do sure[dir] = ()
+			}
+
+			pruned :: if sure.len() == 2 do sure else do open
+			if pruned != links {
+				board[at] = pruned
+				changed = true
+			}
+		}
+	}
+
+	loop links, (x, y) in board {
+		shape :: shapes.find { $.1 == links } or continue
+		out.0 += shape.2 * (1 + y + 1000 * x)
+	}
+
 	return
 }
 
 test! "example" {
 	assert! solve("""
-		""") == (0, 0)
+		...#..
+		......
+		F...F.
+		L..7..
+		......
+		...#..
+		""") == (290_521, 0)
+
+	assert! solve("""
+		F-7
+		|#|
+		L-J
+		""") == (50_104, 0)
+
+	assert! solve("""
+		..........
+		.|.F..|...
+		..|....-..
+		...L.F-..J
+		L...#...-.
+		.....-...|
+		..7#L..|..
+		|.........
+		..||..-.-.
+		..........
+		""") == (1_853_455, 0)
 }
