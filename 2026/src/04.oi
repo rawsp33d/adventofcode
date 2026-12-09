@@ -26,3 +26,8 @@ fits :: fn(code: string, size: int) bool {
 	}
 	true
 }
+
+test! "example" {
+	assert! solve(comp aoc.read("data/04.ex")?) == (16, 29)
+	assert! solve(comp aoc.read("data/04.ex2")?) == (31, 16)
+}

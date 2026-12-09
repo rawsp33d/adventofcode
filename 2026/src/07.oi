@@ -77,6 +77,10 @@ solve :: fn(input: string) out: !(string, string) {
 
 main :: fn() do aoc.run(solve)?
 
+test! "example" {
+	assert! solve(comp aoc.read("data/07.ex")?) == ("10185,13797", "?")
+}
+
 #{
 	- linear equations...
 	- diffeq

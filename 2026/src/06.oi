@@ -91,6 +91,10 @@ solve :: fn(input: string) out: !(int, string) {
 	return
 }
 
+test! "example" {
+	assert! solve(comp aoc.read("data/06.ex")?) == (6, "")
+}
+
 #{
 	- better Set ergonomics
 	- fills on Maps and Sets
