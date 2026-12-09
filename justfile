@@ -1,12 +1,18 @@
+# override with `just year=2025 run 01`
+year := datetime("%Y")
+
 # run a day on its input, ex: just run 01
+[working-directory(year)]
 run day ext="in" *args:
 	oi run src/{{day}}.oi data/{{day}}.{{ext}} {{args}}
 
 # build a day, for benchmarks
+[working-directory(year)]
 @build day:
 	oi build -o .tmp/d{{day}} src/{{day}}.oi
 
 # time a day's run phase, best of `runs`, without compile or process startup
+[working-directory(year)]
 time day ext="in" runs="5":
 	#!/usr/bin/env nu
 	1..{{runs}} | each {
@@ -16,18 +22,21 @@ time day ext="in" runs="5":
 	} | math min
 
 # run a day's tests, ex: just test 01
+[working-directory(year)]
 test day:
 	oi test src/{{day}}.oi
 
 # rerun whichever day changes, ex: just watch ex
+[working-directory(year)]
 watch ext="in":
 	#!/usr/bin/env nu
 	for event in (watch src --glob=**/*.oi --quiet) {
 		let day = $event.path | path parse | get stem
-		if $day =~ '^\d+$' { try { just run $day {{ext}} } }
+		if $day =~ '^\d+$' { try { just year={{year}} run $day {{ext}} } }
 	}
 
 # create the next day
+[working-directory(year)]
 next:
 	#!/usr/bin/env nu
 	let day = ls src/ | get name | parse -r `(\d+).oi` | get capture0 | last
