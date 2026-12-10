@@ -1,6 +1,7 @@
 use collections.Grid
 
 use aoc
+use puzzles
 
 Cmd :: enum { up down left right }
 
@@ -15,15 +16,75 @@ Tile : rune : enum {
 solve :: fn(input: string) out: !(int, int) {
 	regions :: input.split("\n\n")
 
-	loop region in regions {
+	out.0 = loop region in regions {
 		grid :: Grid[Tile].parse(region)?
-		robots :: loop tile, at in grid { if tile != .robot do continue; at }
+		robots :: grid.positions { $ == .robot }
+		shelters :: grid.positions { $ == .shelter }
 
-		loop robot in robots {
-			eprint robot
-		}
-	}
+		loop robot, r in robots {
+			path :: puzzles.bfs(robot) {
+				grid.neighbors4($).filter { grid[$] != .crystal }
+			}
+			shelters
+				.filter { $ in path }
+				.map { path[$] }
+				.min() or 0
+		}.sum()
+	}.product()
+
 	return
+}
+
+test! "tiny" {
+	assert! solve("""
+		####
+		#@S#
+		####
+		""") == (1, 0)
+	assert! solve("""
+		####
+		#@.#
+		#..#
+		#.S#
+		####
+		""") == (3, 0)
+}
+
+test! "small" {
+	assert! solve("""
+		####
+		#@S#
+		####
+
+		####
+		#@.#
+		#..#
+		#.S#
+		####
+		""") == (1 * 3, 0)
+	assert! solve("""
+		#######
+		#@S#@S#
+		#######
+
+		#######
+		#@.#@.#
+		#..#..#
+		#.S#.S#
+		#######
+		""") == ((1 + 1) * (3 + 3), 0)
+}
+
+test! "single" {
+	assert! solve("""
+		###################
+		#@#...#@....#@....#
+		#.#.#.#.###.#.#####
+		#...#.#.#.#.#.#...#
+		#.#####.#.#.#.#.#.#
+		#....S#...#S#...#S#
+		###################
+		""") == (8 + 8 + 12, 0)
 }
 
 test! "examples" {
@@ -53,8 +114,5 @@ test! "examples" {
 		#.#.#.###.###.#.#.###.#.#
 		#.#....S#.....#S#...#..S#
 		#########################
-		""") == (
-			(8 + 8 + 12) * 36 * 48,
-			0
-		)
+		""") == ((8 + 8 + 12) * 36 * 48, 0)
 }
