@@ -11,8 +11,8 @@ Tile : rune : enum {
 }
 
 ## Fewest moves until every robot sits on a shelter.
-moves :: fn(grid: Grid[Tile]) int {
-	steps :: puzzles.bfs(grid.positions { $ == .robot }, fn(robots) {
+moves :: fn(grid: Grid[Tile], robots: [](int, int)) int {
+	steps :: puzzles.bfs(robots, fn(robots) {
 		loop dir in Grid.dirs4 {
 			robots.map fn(pos) {
 				if grid[$ + dir] == .crystal do pos else do pos + dir
@@ -26,15 +26,13 @@ moves :: fn(grid: Grid[Tile]) int {
 }
 
 @aoc.main!
-solve :: fn(input: string) out: !(int, int) {
-	regions :: input.split("\n\n")
-
-	out.0 = loop region in regions {
+solve :: fn(input: string) out: !(int, int) = (1 1) {
+	loop region in input.split("\n\n") {
 		grid :: Grid[Tile].parse(region)?
 		robots :: grid.positions { $ == .robot }
 		shelters :: grid.positions { $ == .shelter }
 
-		loop robot, r in robots {
+		out.0 *= loop robot in robots {
 			path :: puzzles.bfs(robot) {
 				grid.neighbors4($).filter { grid[$] != .crystal }
 			}
@@ -43,11 +41,9 @@ solve :: fn(input: string) out: !(int, int) {
 				.map { path[$] }
 				.min() or 0
 		}.sum()
-	}.product()
 
-	out.1 = loop region in regions {
-		moves(Grid[Tile].parse(region)?)
-	}.product()
+		out.1 *= moves(grid, robots)
+	}
 
 	return
 }
