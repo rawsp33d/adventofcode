@@ -14,11 +14,13 @@ Dir :< {
 	}
 }
 
-## The sides a tile may still link to. A trace is settled once two remain.
+## The sides a tile may link to. A trace is settled once two remain.
 Links :: [Dir]()
 
-## Each trace's glyph, links, and base cost.
-shapes : [](rune, Links, int) = [
+## Each tile's glyph, the sides it may link to, and its base cost.
+tiles : [](rune, Links, int) = [
+	('#', .[], 0)
+	('.', .[.n .e .s .w], 0)
 	('|', .[.n .s], 2)
 	('-', .[.e .w], 3)
 	('F', .[.s .e], 5)
@@ -27,56 +29,74 @@ shapes : [](rune, Links, int) = [
 	('J', .[.n .w], 13)
 ]
 
-parse :: fn(tile: rune) Links {
-	if tile == '.' do return .[.n .e .s .w]
-	shape :: shapes.find { $.0 == tile } or return .[]
-	shape.1
-}
-
 @aoc.main!
 solve :: fn(input: string) out: !(int, int) {
-	tiles :: Grid.parse(input)
-	board := Grid.{
-		tiles.cells.map(parse),
-		tiles.width,
-		tiles.height,
-	}
+	board :: Grid.parse(input)?
+	## sides each tile could link to
+	maybe := Grid[Links].new(board.width, board.height, !Links.{})
+	## far end of the path each loose end is on
+	ends := Grid.{ loop _, at in board do at, board.width, board.height }
+	## remaining links
+	left := board.cells.filter { $ != '#' }.len()
 
-	# prune until stable
-	changed := true
-	loop changed {
-		changed = false
+	# prune until stable, then again without letting a path close on itself
+	loop loops in [false true] {
+		changed := true
+		loop changed {
+			changed = false
 
-		loop links, at in board {
-			if links.len() <= 2 do continue
+			loop glyph, at in board {
+				links :: maybe[at] or .[]
+				if links.len() <= 2 do continue
 
-			# sides whose neighbor could link back, and those whose neighbor must
-			open, sure: Links
-			loop dir in links {
-				back :: board[at + dir.step()] or .[]
-				if dir.flip() !in back do continue
+				want :: tiles.find { $.0 == glyph } or return error("unknown tile {glyph}")
 
-				open[dir] = ()
-				if back.len() == 2 do sure[dir] = ()
-			}
+				## sides whose neighbor could link back, and those where it must
+				open, sure: Links
+				loop dir in links & want.1 {
+					to :: at + dir.step()
+					back :: maybe[to] or .[]
+					if dir.flip() !in back do continue
 
-			pruned :: if sure.len() == 2 do sure else do open
-			if pruned != links {
-				board[at] = pruned
+					# only the last link may close the loop
+					if loops && left > 1 && ends[at] == to do continue
+
+					open[dir] = ()
+					if back.len() == 2 do sure[dir] = ()
+				}
+
+				pruned :: if sure.len() == 2 do sure else do open
+				if pruned == links do continue
+
+				maybe[at] = pruned
 				changed = true
+
+				tile :: tiles.find { $.1 == pruned } or continue
+
+				# settled, so calc cost and splice the paths it joins
+				cost :: tile.2 * (1 + at.1 + 1000 * at.0)
+				out.1 += cost
+				if !loops do out.0 += cost
+
+				loop dir in pruned - sure {
+					near :: ends[at] or at
+					far :: ends[at + dir.step()] or at
+					ends[near] = far
+					ends[far] = near
+					left -= 1
+				}
 			}
 		}
 	}
 
-	loop links, (x, y) in board {
-		shape :: shapes.find { $.1 == links } or continue
-		out.0 += shape.2 * (1 + y + 1000 * x)
+	if left != 0 {
+		return error("stuck with {left} links to make")
 	}
 
 	return
 }
 
-test! "example" {
+test! "examples" {
 	assert! solve("""
 		...#..
 		......
@@ -84,13 +104,13 @@ test! "example" {
 		L..7..
 		......
 		...#..
-		""") == (290_521, 0)
+		""") == (290_521, 662_985)
 
 	assert! solve("""
 		F-7
 		|#|
 		L-J
-		""") == (50_104, 0)
+		""") == (50_104, 50_104)
 
 	assert! solve("""
 		..........
@@ -103,5 +123,5 @@ test! "example" {
 		|.........
 		..||..-.-.
 		..........
-		""") == (1_853_455, 0)
+		""") == (1_853_455, 2_663_193)
 }

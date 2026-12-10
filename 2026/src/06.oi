@@ -91,7 +91,7 @@ solve :: fn(input: string) out: !(int, string) {
 	return
 }
 
-test! "example" {
+test! "examples" {
 	assert! solve(comp aoc.read("data/06.ex")?) == (6, "")
 }
 

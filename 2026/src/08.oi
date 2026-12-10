@@ -47,7 +47,7 @@ solve :: fn(input: string) out: !(string, string) {
 
 main :: fn() do aoc.run(solve)?
 
-test! "example" {
+test! "examples" {
 	assert! solve("""
 		Seed: abcde
 		Password start: 60

@@ -89,6 +89,6 @@ reach :: fn(buttons: []Button, presses: int, start: Screen) out: int {
 	out
 }
 
-test! "example" {
+test! "examples" {
 	assert! solve(comp aoc.read("data/05.ex")?) == (4268, 35332647)
 }

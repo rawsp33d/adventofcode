@@ -12,6 +12,6 @@ solve :: fn(input: string) !(int, int) {
 
 main :: fn() ! do aoc.run(solve)?
 
-test! "example" {
+test! "examples" {
 	assert! solve(comp aoc.read("data/01.ex")?) == (186276, 193050)
 }
