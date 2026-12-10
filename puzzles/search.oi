@@ -1,0 +1,56 @@
+use collections.{Grid, Heap}
+
+## Steps from `from` to every node reachable through `next`.
+pub bfs[N] :: fn(from: N, next: fn(N) []N) out: [N]int {
+	out[from] = 0
+	frontier := [from]
+
+	loop frontier.len() > 0 {
+		frontier = loop at in frontier; to in next(at) {
+			if to in out do continue
+
+			out[to] = (out[at] or 0) + 1
+			to
+		}
+	}
+	return
+}
+
+## Least cost from `from` to every node reachable through `edges`.
+## @return (cost, node)
+pub dijkstra[N] :: fn(from: N, edges: fn(N) [](N, int)) out: [N]int {
+	out[from] = 0
+	open := Heap[(int, N)].{}
+	open << (0, from)
+
+	loop (cost, at) := open.pop() {
+		if best := out[at], best < cost do continue
+
+		loop (to, step) in edges(at) {
+			if best := out[to], best <= cost + step {
+				continue
+			}
+			out[to] = cost + step
+			open << (cost + step, to)
+		}
+	}
+
+	return
+}
+
+test! "search" {
+	maze :: Grid.parse("@.#\n#..\n..#\n#.S")?
+	steps :: bfs((0 0)) {
+		maze.neighbors4($).filter { maze[$] != '#' }
+	}
+	assert! steps[(2 3)] == 5 && (2 0) !in steps && steps.len() == 8
+
+	costs :: dijkstra("a") {
+		match $ {
+			"a" => [("b", 7) ("c", 1)],
+			"c" => [("b", 2)],
+			_ => [],
+		}
+	}
+	assert! costs == ["a" = 0, "b" = 3, "c" = 1]
+}
