@@ -1,9 +1,9 @@
 use collections.{Grid, Heap}
 
-## Steps from `from` to every node reachable through `next`.
-pub bfs[N] :: fn(from: N, next: fn(N) []N) out: [N]int {
-	out[from] = 0
-	frontier := [from]
+## Steps from the nearest of `from` to every node reachable through `next`.
+pub bfs[N] :: fn(from: []N, next: fn(N) []N) out: [N]int {
+	loop at in from do out[at] = 0
+	frontier := from
 
 	loop frontier.len() > 0 {
 		frontier = loop at in frontier; to in next(at) {
@@ -38,9 +38,37 @@ pub dijkstra[N] :: fn(from: N, edges: fn(N) [](N, int)) out: [N]int {
 	return
 }
 
+## Least cost from `from` to a node passing `goal`.
+## Guided by heuristic `h`, a guess of the cost left.
+pub astar[N] :: fn(
+	from: N,
+	edges: fn(N) [](N, int),
+	h: fn(N) int,
+	goal: fn(N) bool,
+) ?int {
+	seen := [from = 0]
+	open := Heap[(int, int, N)].{
+		order = fn(a, b) { a.0 < b.0 }
+	}
+
+	open << (h(from), 0, from)
+
+	loop (_, cost, at) := open.pop() {
+		if best := seen[at], best < cost do continue
+		if goal(at) do return cost
+
+		loop (to, step) in edges(at) {
+			if best := seen[to], best <= cost + step do continue
+			seen[to] = cost + step
+			open << (cost + step + h(to), cost + step, to)
+		}
+	}
+	none
+}
+
 test! "search" {
 	maze :: Grid.parse("@.#\n#..\n..#\n#.S")?
-	steps :: bfs((0 0)) {
+	steps :: bfs([(0 0)]) {
 		maze.neighbors4($).filter { maze[$] != '#' }
 	}
 	assert! steps[(2 3)] == 5 && (2 0) !in steps && steps.len() == 8
@@ -53,4 +81,16 @@ test! "search" {
 		}
 	}
 	assert! costs == ["a" = 0, "b" = 3, "c" = 1]
+
+	exit :: astar(
+		(0 0),
+		fn(at) {
+			maze.neighbors4(at)
+				.filter { maze[$] != '#' }
+				.map { ($, 1) }
+		},
+		fn(at) { 3 - at.1 },
+		fn(at) { maze[at] == 'S' },
+	)
+	assert! exit == ?int.(5)
 }
