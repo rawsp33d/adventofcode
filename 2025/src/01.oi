@@ -1,10 +1,12 @@
-use os
+use aoc
 
-main :: fn() {
-	args :: os.args()
-	if args.len() < 2 {
-		print
-		print "Usage: oi run 01-dial.oi <input_file>"
-		return
-	}
+@aoc.main!
+solve :: fn(input: string) out: !(int, int) {
+	eprint input
+	return
+}
+
+test! "examples" {
+	assert! solve("""
+		""") == (0, 0)
 }
