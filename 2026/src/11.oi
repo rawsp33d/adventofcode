@@ -1,0 +1,45 @@
+use aoc
+
+@aoc.main!
+solve :: fn(input: string) out: !(int, int) {
+	acc := 2026
+
+	loop line in input.lines() {
+		match line {
+			"acc = acc + {n: int}" => { acc += n },
+			"acc = acc + {n: int} if acc {op} {m: int}" => {
+				lt :: op == "<"
+				if lt && acc < m do acc += n
+				else if !lt && acc > m do acc += n
+			},
+			"acc = {n: int} - acc" => { acc = n - acc },
+			"acc = {n: int} - acc if acc {op} {m: int}" => {
+				lt :: op == "<"
+				if lt && acc < m do acc = n - acc
+				else if !lt && acc > m do acc = n - acc
+			},
+			_ => panic!("unhandled: {line}")
+		}
+	}
+
+	out.0 = acc
+
+	return
+}
+
+test! "examples" {
+	assert! solve("""
+		acc = acc + 48 if acc < 460
+		acc = 1538 - acc
+		acc = 2109 - acc if acc > 1055
+		acc = acc + 513
+		acc = acc + -8 if acc > 1554
+		acc = 3937 - acc
+		acc = 4773 - acc if acc > 2385
+		acc = acc + 1 if acc > 2380
+		acc = 4765 - acc if acc < 2382
+		acc = acc + -1 if acc < 2384
+		acc = 4769 - acc if acc < 2385
+		acc = acc + -359
+		""") == (3545, 0)
+}
