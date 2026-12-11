@@ -6,55 +6,71 @@ Cmp : rune : enum {
 }
 
 Op :: enum {
-	add(int)
-	sub(int)
-	add_if(int, Cmp, int)
-	sub_if(int, Cmp, int)
+	add(int, ?(Cmp, int))
+	sub(int, ?(Cmp, int))
 }
 
-make :: fn(input: string) fn(int) int {
-	ops :: loop line in input.lines() {
+## Parse `input` into a list of operations.
+parse :: fn(input: string) []Op {
+	loop line in input.lines() {
 		match line {
-			"acc = acc + {n: int}" => Op.add.(n),
-			"acc = acc + {n: int} if acc {cmp: Cmp} {m: int}" => Op.add_if.(n, cmp, m),
-			"acc = {n: int} - acc" => Op.sub.(n),
-			"acc = {n: int} - acc if acc {cmp: Cmp} {m: int}" => Op.sub_if.(n, cmp, m),
+			"acc = acc + {n: int}" => Op.add.(n, none),
+			"acc = acc + {n: int} if acc {cmp: Cmp} {m: int}" => Op.add.(n, (cmp, m)),
+			"acc = {n: int} - acc" => Op.sub.(n, none),
+			"acc = {n: int} - acc if acc {cmp: Cmp} {m: int}" => Op.sub.(n, (cmp, m)),
 		} else do panic!("unhandled: {line}")
 	}
+}
 
-	fn [move ops] (acc: int) int {
-		acc := acc
-
-		loop op in ops {
-			match op {
-				.add.(n) => { acc += n },
-				.add_if.(n, cmp, m) => {
-					match cmp {
-						.lt => { if acc < m do acc += n },
-						.gt => { if acc > m do acc += n },
-					}
-				},
-				.sub.(n) => { acc = n - acc },
-				.sub_if.(n, cmp, m) => {
-					match cmp {
-						.lt => { if acc < m do acc = n - acc },
-						.gt => { if acc > m do acc = n - acc },
-					}
-				},
-			} else do panic!("unhandled op: {op}")
-		}
-
-		acc
+## Whether `acc` passes the optional `cond`.
+check :: fn(cond: ?(Cmp, int), acc: int) bool {
+	match cond {
+		.some.((.lt, m)) => acc < m,
+		.some.((.gt, m)) => acc > m,
+		.none => true,
 	}
+}
+
+## Calculate the final value of `acc` after applying all operations in `ops`.
+calc :: fn(ops: []Op, acc: int) int {
+	acc := acc
+	loop op in ops {
+		match op {
+			.add.(n, cond) => {
+				if check(cond, acc) do acc += n
+			},
+			.sub.(n, cond) => {
+				if check(cond, acc) do acc = n - acc
+			},
+		}
+	}
+	acc
+}
+
+backtrack :: fn(ops: []Op, acc: int) out: [int]() {
+	acc := acc
+	out << acc
+	loop op in ops.reverse() {
+		match op {
+			.add.(n, cond) => {
+				if check(cond, acc) do acc -= n
+			},
+			.sub.(n, cond) => {
+				if check(cond, acc) do acc = n - acc
+			},
+		}
+	}
+	out
 }
 
 @aoc.main!
 solve :: fn(input: string) out: !(int, int) {
-	calc :: make(input)
+	ops :: parse(input)
 
-	out.0 = calc(2026)
+	out.0 = calc(ops, 2026)
 
-	eprint calc(412)
+	ids :: backtrack(ops, 2026)
+	eprint(ids)
 
 	return
 }
