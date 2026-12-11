@@ -1,28 +1,60 @@
 use aoc
 
-@aoc.main!
-solve :: fn(input: string) out: !(int, int) {
-	acc := 2026
+Cmp : rune : enum {
+	lt = '<'
+	gt = '>'
+}
 
-	loop line in input.lines() {
+Op :: enum {
+	add(int)
+	sub(int)
+	add_if(int, Cmp, int)
+	sub_if(int, Cmp, int)
+}
+
+make :: fn(input: string) fn(int) int {
+	ops :: loop line in input.lines() {
 		match line {
-			"acc = acc + {n: int}" => { acc += n },
-			"acc = acc + {n: int} if acc {op} {m: int}" => {
-				lt :: op == "<"
-				if lt && acc < m do acc += n
-				else if !lt && acc > m do acc += n
-			},
-			"acc = {n: int} - acc" => { acc = n - acc },
-			"acc = {n: int} - acc if acc {op} {m: int}" => {
-				lt :: op == "<"
-				if lt && acc < m do acc = n - acc
-				else if !lt && acc > m do acc = n - acc
-			},
-			_ => panic!("unhandled: {line}")
-		}
+			"acc = acc + {n: int}" => Op.add.(n),
+			"acc = acc + {n: int} if acc {cmp: Cmp} {m: int}" => Op.add_if.(n, cmp, m),
+			"acc = {n: int} - acc" => Op.sub.(n),
+			"acc = {n: int} - acc if acc {cmp: Cmp} {m: int}" => Op.sub_if.(n, cmp, m),
+		} else do panic!("unhandled: {line}")
 	}
 
-	out.0 = acc
+	fn [move ops] (acc: int) int {
+		acc := acc
+
+		loop op in ops {
+			match op {
+				.add.(n) => { acc += n },
+				.add_if.(n, cmp, m) => {
+					match cmp {
+						.lt => { if acc < m do acc += n },
+						.gt => { if acc > m do acc += n },
+					}
+				},
+				.sub.(n) => { acc = n - acc },
+				.sub_if.(n, cmp, m) => {
+					match cmp {
+						.lt => { if acc < m do acc = n - acc },
+						.gt => { if acc > m do acc = n - acc },
+					}
+				},
+			} else do panic!("unhandled op: {op}")
+		}
+
+		acc
+	}
+}
+
+@aoc.main!
+solve :: fn(input: string) out: !(int, int) {
+	calc :: make(input)
+
+	out.0 = calc(2026)
+
+	eprint calc(412)
 
 	return
 }
@@ -41,5 +73,5 @@ test! "examples" {
 		acc = acc + -1 if acc < 2384
 		acc = 4769 - acc if acc < 2385
 		acc = acc + -359
-		""") == (3545, 0)
+		""") == (3545, 40)
 }
