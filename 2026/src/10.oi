@@ -1,7 +1,7 @@
 use collections.Grid
 
 use aoc
-use puzzles
+use pathfinding
 
 Tile : rune : enum {
 	path = '.'
@@ -12,7 +12,7 @@ Tile : rune : enum {
 
 ## Fewest moves until every robot sits on a shelter, given each tile's steps `home`.
 moves :: fn(grid: Grid[Tile], robots: [](int, int), home: [(int, int)]int) int {
-	puzzles.astar(robots, fn(robots) {
+	pathfinding.astar(robots, fn(robots) {
 		loop dir in Grid.dirs4 {
 			(robots.map fn(pos) {
 				if grid[pos + dir] == .crystal do pos else do pos + dir
@@ -30,7 +30,7 @@ solve :: fn(input: string) out: !(int, int) = (1 1) {
 	loop region in input.split("\n\n") {
 		grid :: Grid[Tile].parse(region)?
 		robots :: grid.positions { $ == .robot }
-		home :: puzzles.bfs(grid.positions { $ == .shelter }) {
+		home :: pathfinding.bfs(grid.positions { $ == .shelter }) {
 			grid.neighbors4($).filter { grid[$] != .crystal }
 		}
 

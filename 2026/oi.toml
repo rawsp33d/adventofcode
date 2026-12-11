@@ -2,4 +2,4 @@ name = "y2026"
 root = "src"
 
 [deps]
-puzzles = { path = "../puzzles" }
+pathfinding = { path = "../pathfinding" }
