@@ -1,0 +1,4 @@
+name = "adventofcode"
+
+[deps]
+pathfinding = { path = "./pathfinding" }
