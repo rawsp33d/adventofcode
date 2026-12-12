@@ -31,36 +31,50 @@ check :: fn(cond: ?(Cmp, int), acc: int) bool {
 	}
 }
 
+## Apply one `op` to `acc`.
+run :: fn(op: Op, acc: int) int {
+	match op {
+		.add.(n, cond) => if check(cond, acc) { acc +| n } else { acc },
+		.sub.(n, cond) => if check(cond, acc) { n -| acc } else { acc },
+	}
+}
+
 ## Calculate the final value of `acc` after applying all operations in `ops`.
 calc :: fn(ops: []Op, acc: int) int {
 	acc := acc
-	loop op in ops {
-		match op {
-			.add.(n, cond) => {
-				if check(cond, acc) do acc += n
-			},
-			.sub.(n, cond) => {
-				if check(cond, acc) do acc = n - acc
-			},
-		}
-	}
+	loop op in ops do acc = run(op, acc)
 	acc
 }
 
-backtrack :: fn(ops: []Op, acc: int) out: [int]() {
-	acc := acc
-	out << acc
-	loop op in ops.reverse() {
-		match op {
-			.add.(n, cond) => {
-				if check(cond, acc) do acc -= n
-			},
-			.sub.(n, cond) => {
-				if check(cond, acc) do acc = n - acc
+## Like `calc`, but on every input at once, giving how the number reaching a value changes there.
+spread :: fn(ops: []Op) edges: [int]int {
+	edges[int.min] = 1
+
+	loop op in ops {
+		next: [int]int
+
+		cut :: match op {
+			.add.(_, cond) | .sub.(_, cond) => match cond {
+				.some.((.lt, m)) => m,
+				.some.((.gt, m)) => m + 1,
+				.none => int.min,
 			},
 		}
+
+		loop count, at in edges {
+			# split where the condition flips
+			loop (a, b) in [(at, cut -| 1), (at.clamp(cut, int.max), int.max)] {
+				if a > b do continue
+
+				[x y] :: [run(op, a), run(op, b)].sorted()
+				next[x] += count
+				next[y +| 1] -= count
+			}
+		}
+
+		edges = next
 	}
-	out
+	edges
 }
 
 @aoc.main!
@@ -69,8 +83,9 @@ solve :: fn(input: string) out: !(int, int) {
 
 	out.0 = calc(ops, 2026)
 
-	ids :: backtrack(ops, 2026)
-	eprint(ids)
+	loop count, at in spread(ops) {
+		if at <= 2026 do out.1 += count
+	}
 
 	return
 }
@@ -91,3 +106,7 @@ test! "examples" {
 		acc = acc + -359
 		""") == (3545, 40)
 }
+
+#{
+	- saturating arithmetic
+}#
