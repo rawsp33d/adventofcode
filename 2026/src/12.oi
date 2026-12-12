@@ -1,8 +1,31 @@
+use collections.Grid
+
 use aoc
+
+Room :: struct {
+	id: rune
+	recursive: Grid[rune]
+	mundane: Grid[rune]
+}
+
+parse :: fn(input: string) out: [string]Room {
+	loop room_src in input.split("\n\n\n") {
+		parts :: room_src.split("\n\n")
+		"""Room "{id: rune}":""" := parts[0] or panic!("invalid room")
+
+		out[id] = Room.{
+			id = id,
+			recursive = Grid.parse(parts[1]) or Grid.{},
+			mundane = Grid.parse(parts[2]) or Grid.{},
+		}
+	}
+	out
+}
 
 @aoc.main!
 solve :: fn(input: string) out: !(int, int) {
-	eprint input
+	rooms :: parse(input)
+	eprint(rooms)
 	return
 }
 
@@ -68,3 +91,6 @@ test! "examples" {
 		##.##
 		""") == (0, 0)
 }
+
+#{
+	- rename Grid.parse -> Grid.from, like Rust
