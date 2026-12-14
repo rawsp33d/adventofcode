@@ -1,12 +1,68 @@
+use math
+
 use aoc
+
+range :: 99 + 1
+
+Move :: enum {
+	left(int)
+	right(int)
+}
+
+parse :: fn(input: string) out: []Move {
+	loop line in input.lines() {
+		match line {
+			"L{n: int}" => Move.left.(n),
+			"R{n: int}" => Move.right.(n),
+		}
+	}
+}
 
 @aoc.main!
 solve :: fn(input: string) out: !(int, int) {
-	eprint input
+	moves :: parse(input)
+	dial := 50
+
+	loop mov in moves {
+		rotation :: match mov {
+			.left.(n) => n,
+			.right.(n) => n,
+		}
+		div := math.divide_euclid(rotation, range)
+		sign :: int.(mov is Move.left)
+		offset := div.remainder
+		out.1 += div.quotient
+
+		if dial != 0 {
+			if (sign < 0 && offset >= dial) || (sign > 0 && offset >= (range - dial)) {
+				out.1 += 1
+			}
+		}
+
+		dial = math.modulo_euclid(dial + offset * sign, range)
+		eprint dial
+
+		if dial == 0 {
+			out.0 += 1
+		}
+	}
+
+	eprint(moves)
+
 	return
 }
 
 test! "examples" {
 	assert! solve("""
-		""") == (0, 0)
+		L68
+		L30
+		R48
+		L5
+		R60
+		L55
+		L1
+		L99
+		R14
+		L82
+		""") == (3, 6)
 }
