@@ -46,7 +46,7 @@ calc :: fn(ops: []Op, acc: int) int {
 	acc
 }
 
-## Like `calc`, but on every input at once, giving how the number reaching a value changes there.
+## Like `calc`, but on every input at once.
 spread :: fn(ops: []Op) edges: [int]int {
 	edges[int.min] = 1
 
@@ -74,7 +74,7 @@ spread :: fn(ops: []Op) edges: [int]int {
 
 		edges = next
 	}
-	edges
+	return
 }
 
 @aoc.main!
@@ -84,7 +84,7 @@ solve :: fn(input: string) out: !(int, int) {
 	out.0 = calc(ops, 2026)
 
 	loop count, at in spread(ops) {
-		if at <= 2026 do out.1 += count
+		if at == 2026 do out.1 += count
 	}
 
 	return

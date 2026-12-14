@@ -2,20 +2,8 @@ use collections.Grid
 
 use aoc
 
-Dir :: enum { n e s w }
-
-Dir :< {
-	flip :: fn(self) Dir {
-		Dir.from_index((self.index() + 2) % 4) or self
-	}
-
-	step :: fn(self) (int, int) {
-		Grid.dirs4[self.index()]
-	}
-}
-
 ## The sides a tile may link to. A trace is settled once two remain.
-Links :: [Dir]()
+Links :: [aoc.Dir]()
 
 ## Each tile's glyph, the sides it may link to, and its base cost.
 tiles : [](rune, Links, int) = [

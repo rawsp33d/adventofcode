@@ -1,3 +1,4 @@
+use collections.Grid
 use fs
 use json
 use os
@@ -22,4 +23,17 @@ pub run[A: json.ToJson, B: json.ToJson] :: fn(solve: fn(string) !(A, B)) ! {
 pub main! :: fn(solve: Ast) Ast {
 	`%solve
 	main :: fn() ! do aoc.run(%{solve.name})?`
+}
+
+## Grid directions, clockwise from north.
+pub Dir :: enum { n e s w }
+
+Dir :< {
+	pub flip :: fn(self) Dir {
+		Dir.from_index((self.index() + 2) % 4) or self
+	}
+
+	pub step :: fn(self) (int, int) {
+		Grid.dirs4[self.index()]
+	}
 }

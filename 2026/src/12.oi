@@ -1,14 +1,73 @@
 use collections.Grid
 
-use aoc
+use aoc.{main, Dir}
+use pathfinding.{bfs, dijkstra}
+
+Dir :< {
+	## Where this side's door sits in a `size` wide room.
+	door :: fn(self; size: int) (int, int) {
+		mid :: size / 2
+		match self {
+			.n => (mid, 0),
+			.e => (size - 1, mid),
+			.s => (mid, size - 1),
+			.w => (0, mid),
+		}
+	}
+}
+
+doors : []Dir = [.n .e .s .w]
+
+Tile : rune : enum {
+	open = '.'
+	wall = '#'
+}
+
+## Steps between each pair of doors.
+Dists :: [(Dir, Dir)]int
 
 Room :: struct {
 	id: rune
 	recursive: Grid[rune]
-	mundane: Grid[rune]
+	mundane: Grid[Tile]
 }
 
-parse :: fn(input: string) out: [string]Room {
+Room :< {
+	## Steps between the doors of the mundane room.
+	base :: fn(self) out: Dists {
+		grid :: self.mundane
+		loop from in doors {
+			steps :: bfs([from.door(grid.width)]) {
+				grid.neighbors4($).filter { grid[$] != .wall }
+			}
+			loop to in doors do out[(from, to)] = steps[to.door(grid.width)] or continue
+		}
+		return
+	}
+
+	## Steps between the outer doors, given the steps through each sub-room.
+	nest :: fn(self; inner: [rune]Dists) out: Dists {
+		grid :: self.recursive
+		loop from in doors {
+			steps :: dijkstra((from.door(grid.width), from)) {
+				(at, door) :: $
+				glyph :: grid[at] or return []
+
+				# cross this sub-room
+				edges := loop to in doors {
+					((at, to), inner[glyph][(door, to)] or continue)
+				}
+				near :: at + door.step()
+				if near in grid do edges << ((near, door.flip()), 1)
+				edges
+			}
+			loop to in doors do out[(from, to)] = steps[(to.door(grid.width), to)] or continue
+		}
+		return
+	}
+}
+
+parse :: fn(input: string) out: [rune]Room {
 	loop room_src in input.split("\n\n\n") {
 		parts :: room_src.split("\n\n")
 		"""Room "{id: rune}":""" := parts[0] or panic!("invalid room")
@@ -16,16 +75,29 @@ parse :: fn(input: string) out: [string]Room {
 		out[id] = Room.{
 			id = id,
 			recursive = Grid.parse(parts[1]) or Grid.{},
-			mundane = Grid.parse(parts[2]) or Grid.{},
+			mundane = Grid[Tile].parse(parts[2]) or Grid.{},
 		}
 	}
-	out
+	return
 }
 
-@aoc.main!
+@main!
 solve :: fn(input: string) out: !(int, int) {
 	rooms :: parse(input)
-	eprint(rooms)
+
+	dists: [rune]Dists
+	loop room in rooms do dists[room.id] = room.base()
+
+	loop ..9 {
+		next: [rune]Dists
+		loop room in rooms {
+			next[room.id] = room.nest(dists)
+		}
+		dists = next
+	}
+
+	out.0 = dists['T'][(.w, .e)] or return error("no path through T")
+
 	return
 }
 
@@ -89,8 +161,10 @@ test! "examples" {
 		..#..
 		##..#
 		##.##
-		""") == (0, 0)
+		""") == (19472200, 0)
 }
 
 #{
 	- rename Grid.parse -> Grid.from, like Rust
+	- way to iterate enum values
+}#
