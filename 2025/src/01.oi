@@ -20,16 +20,15 @@ parse :: fn(input: string) out: []Move {
 
 @aoc.main!
 solve :: fn(input: string) out: !(int, int) {
-	moves :: parse(input)
 	dial := 50
 
-	loop mov in moves {
-		rotation :: match mov {
-			.left.(n) => n,
-			.right.(n) => n,
+	loop mov in parse(input) {
+		rotation, sign :: match mov {
+			.left.(n) => (n, -1),
+			.right.(n) => (n, 1),
 		}
+
 		div := math.divide_euclid(rotation, range)
-		sign :: int.(mov is Move.left)
 		offset := div.remainder
 		out.1 += div.quotient
 
@@ -40,14 +39,10 @@ solve :: fn(input: string) out: !(int, int) {
 		}
 
 		dial = math.modulo_euclid(dial + offset * sign, range)
-		eprint dial
-
 		if dial == 0 {
 			out.0 += 1
 		}
 	}
-
-	eprint(moves)
 
 	return
 }

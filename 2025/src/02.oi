@@ -1,0 +1,61 @@
+use aoc
+
+is_valid :: fn(n: int) bool {
+	s :: n.str()
+	len :: s.len()
+
+	# throw out odd lengths
+	if len % 2 != 0 do return true
+
+	s[..(len / 2)..] |> $.0 != $.1
+}
+
+is_more_valid :: fn(n: int) bool {
+	s :: n.str()
+	len :: s.len()
+
+	# try all applicable pattern lengths
+	loop pat_len in 1..len {
+		if len % pat_len != 0 do continue
+
+		pattern :: s[..pat_len]
+		repeats := true
+
+		i := pat_len
+		loop i < len {
+			if s[i..(i + pat_len)] != pattern {
+				repeats = false
+				break
+			}
+			i += pat_len
+		}
+
+		if repeats do return false
+	}
+
+	true
+}
+
+parse :: fn(input: string) out: Spans {
+	loop "{start: int}-{end: int}" in input.split(",") {
+		out |= Span.(start..=end)
+	}
+	return
+}
+
+@aoc.main!
+solve :: fn(input: string) out: !(int, int) {
+	spans :: parse(input)
+
+	# find invalid
+	out.0 = spans.filter(!is_valid).sum()
+	out.1 = spans.filter(!is_more_valid).sum()
+
+	return
+}
+
+test! "examples" {
+	assert! solve("""
+		11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124
+		""") == (1227775554, 4174379265)
+}
