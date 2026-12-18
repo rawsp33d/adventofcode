@@ -1,0 +1,12 @@
+use aoc
+
+@aoc.main!
+solve :: fn(input: string) out: !(int, int) {
+	eprint input
+	return
+}
+
+test! "examples" {
+	assert! solve("""
+		""") == (0, 0)
+}
