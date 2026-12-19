@@ -63,7 +63,7 @@ spread :: fn(ops: []Op) edges: [int]int {
 
 		loop count, at in edges {
 			# split where the condition flips
-			loop (a, b) in [(at, cut -| 1), (at.clamp(cut, int.max), int.max)] {
+			loop (a, b) in [(at, cut -| 1), (at.clamp(cut..), int.max)] {
 				if a > b do continue
 
 				[x y] :: [run(op, a), run(op, b)].sorted()

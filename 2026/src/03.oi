@@ -5,7 +5,7 @@ use aoc
 main :: fn() ! do aoc.run(solve)?
 
 solve :: fn(input: string) out: !(int, int) {
-	grid :: Grid.parse(input)
+	grid :: Grid.parse(input)?
 
 	# every square has exactly one edge with dx > 0 and dy >= 0
 	loop cell, (x, y) in grid {
@@ -14,9 +14,9 @@ solve :: fn(input: string) out: !(int, int) {
 		loop dy in 0..(x + 1) {
 			loop dx in 1..(grid.width - x) {
 				if
-					grid[(x + dx, y + dy)] == '#' &&
-					grid[(x - dy, y + dx)] == '#' &&
-					grid[(x + dx - dy, y + dy + dx)] == '#'
+					(grid[(x + dx, y + dy)] or '.') == '#' &&
+					(grid[(x - dy, y + dx)] or '.') == '#' &&
+					(grid[(x + dx - dy, y + dy + dx)] or '.') == '#'
 				{
 					out.1 += 1
 					if dy == 0 do out.0 += 1

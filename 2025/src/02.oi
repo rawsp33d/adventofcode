@@ -15,25 +15,10 @@ is_more_valid :: fn(n: int) bool {
 	len :: s.len()
 
 	# try all applicable pattern lengths
-	loop pat_len in 1..len {
+	loop pat_len in 1..(len / 2 + 1) {
 		if len % pat_len != 0 do continue
-
-		pattern :: s[..pat_len]
-		repeats := true
-
-		i := pat_len
-		loop i < len {
-			if s[i..(i + pat_len)] != pattern {
-				repeats = false
-				break
-			}
-			i += pat_len
-		}
-
-		if repeats do return false
-	}
-
-	true
+		if s[pat_len..len] == s[..(len - pat_len)] do break false
+	} or true
 }
 
 parse :: fn(input: string) out: Spans {
